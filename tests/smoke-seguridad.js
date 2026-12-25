@@ -111,7 +111,10 @@ check("theme-color + apple-touch-icon", index.includes("apple-touch-icon.png") &
 // 9) deploy higiene
 check(".assetsignore presente (deploy por lista)", exists(".assetsignore"));
 check(".gitignore cubre datos locales", read(".gitignore").includes("data/") && read(".gitignore").includes(".env"));
-check("health endpoint presente", read("functions/api/health.js").includes("ok: true"));
+check("health endpoint presente + versión desde data.js (regla 18: sin versión hardcodeada en el server)", (() => {
+  const h = read("functions/api/health.js");
+  return h.includes("ok: true") && h.includes("APP_VERSION") && !/version\s*:\s*"4\.\d+\.\d+"/.test(h);
+})());
 
 // ── TOTE r1 (15/11): P0 cerrados con check permanente ──
 (function(){
