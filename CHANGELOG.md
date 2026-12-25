@@ -3,6 +3,52 @@
 Formato: versiones del release (SW/`?v=`) con su ola. La fuente única de la versión
 es `data.js` → `window.APP_VERSION` + `sw.js` CACHE + `?v=` de index (regla 18).
 
+## v4.7.0 — OLA PLAN MAESTRO DE OBRA (25/12/2026)
+
+### El plan completo de obra para TODAS las piletas (pedido del dueño)
+- **planobra.js (nuevo módulo)**: la pestaña Obra arma el ciclo completo para los
+  11 sistemas (+ protocolo del borde infinito): **compras por oleadas · logística ·
+  producción/armado · inicio · desarrollo · final**.
+- **Compras por oleadas (4)**: gruesa (antes de mover tierra) · cuerpo/kit principal
+  (encargo semana 0) · equipo e hidráulica · terminación y extras. Cada rubro del
+  presupuesto real (Engine.computeBudget) cae en su oleada con cantidades, proveedor
+  sugerido (ITEM_PROVIDER) y subtotal — **cero números hardcodeados** (regla 18);
+  rubro nuevo sin mapear cae en la 4 con aviso visible.
+- **Logística por sistema**: entregas coordinadas (grúa, camión, lead times),
+  acopio correcto en obra y la alerta que rompe cronogramas si se ignora.
+- **Producción y armado por sistema**: qué se fabrica ANTES en fábrica/taller
+  (paneles numerados, contenedor reforzado, kit paletizado contado...) y la
+  secuencia de armado en obra + la entrega final propia de cada sistema.
+- **Inicio (6 pasos) y Final (6 pasos)** con controles CN: contrato/anticipo,
+  permisos, indagaciones, replanteo, oleadas 1-2 disparadas → prueba de
+  estanqueidad final, química de arranque, capacitación, documentación,
+  conformidad firmada, seguimiento a los 30 días.
+- **Desarrollo fase a fase**: tabla integradora (fase → oleada que tiene que estar
+  EN OBRA → logística del día → control de salida de la fase).
+- **Informe imprimible** `plan-maestro-<tipo>.html` autocontenido con pie de marca.
+- **Complemento del borde infinito ALCANZABLE**: si el proyecto lleva weir
+  (cfg.infinity), el plan suma la logística + producción del borde como sección
+  "Complemento — borde infinito" (antes existía como datos que nunca se mostraban
+  — hallazgo MAYOR del auditor). El presupuesto de una pileta con weir ahora
+  incluye los 3 rubros que faltaban: bomba de rebalse + **estanque compensador**
+  (m³, oleada 1) + **rejilla de nivel** (ml, oleada 3).
+- **PHASE_DURATIONS.infinity** agregado (el fallback oculto del cronograma ya no
+  existe para ningún id de PROTOCOLS).
+- **Gate nuevo tests/e2e-planobra.mjs (33 checks + 2 rojos vistos)**: biyecciones
+  POOL_TYPES ↔ logística/producción/duraciones, cobertura TOTAL de rubros,
+  compras desde presupuesto real en los 11 tipos (suma exacta), **alcanzabilidad
+  del complemento del weir** (pileta con infinity trae rubros + sección; pileta
+  normal no), wiring index/SW/obra.js y mutaciones que muerden.
+- Correcciones de la auditoría externa (APTO CON CORRECCIONES MENORES): EPDM
+  natural con solapes PEGADOS (cinta + primario, no soldados), spa sin promesa
+  de compra que no lista su tabla, lead de plantas (4-8 semanas) en la oleada 4,
+  sombraM2/pinturaChapa con proveedor, % unificado en render e informe, y
+  **pieMarca con APP_VERSION** (el pie de informes decía v5.0 de esquema).
+  Bono de la revisión: el nombre y teléfono del cliente del proyecto se
+  interpolan escapados (vector de inyección preexistente cerrado).
+- Versión en todos los canales (regla 18): APP_VERSION 4.7 · IMG_V 4.7 ·
+  sw.js CACHE/V 4.7 · index ?v=4.7 con planobra.js cargado antes de obra.js.
+
 ## v4.6.0 — OLA TANQUE AUSTRALIANO (25/12/2026)
 
 ### Nuevo tipo 11: ⭕ Tanque australiano (pedido del dueño)

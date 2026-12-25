@@ -1,5 +1,36 @@
 # DECISIONES — obracuatica-web
 
+## OLA PLAN MAESTRO DE OBRA (25/12/2026) — v4.7.0
+
+**Pedido del dueño:** «para todas las piletas la app debe armar un protocolo para
+compras, armado, produccion, logistica. inicio, desarrollo y final de obra.. eetc..
+cada cosa q le compete para el desarrollo exitoso..»
+
+**Decisiones tomadas (defaults de la casa, sin preguntar — regla 15):**
+1. **El plan vive en la pestaña Obra, arriba de todo** (no en Protocolos): Protocolos
+   sigue siendo la fuente técnica por fase (CN); planobra.js agrega lo que faltaba —
+   compras, logística, producción, inicio/final y la integradora de desarrollo.
+2. **Compras derivadas del presupuesto REAL** (Engine.computeBudget agrupado por
+   SHOPPING_WAVES): cero montos hardcodeados (regla 18). Rubro nuevo sin mapear cae
+   en la oleada 4 con aviso visible `sinClasificar` — el gate exige cobertura total
+   de ITEM_PROVIDER + priceKeys de innovaciones.
+3. **4 oleadas por calendario de obra** (gruesa antes de mover tierra → cuerpo/kit
+   encargo semana 0 → equipo e hidráulica → terminación), con `cuando` y `lead` por
+   oleada: el capataz sabe QUÉ pedir y CUÁNDO.
+4. **Logística/producción con biyección exigida por gate** contra POOL_TYPES (11) +
+   PROTOCOLS (incl. infinity): cada sistema tiene entrega/acopio/alerta y
+   previo/armado/entregaFinal — un tipo nuevo sin su bloque deja el e2e en rojo.
+5. **El borde infinito es COMPLEMENTO, no tipo (y alcanzable)**: `infinity` es un
+   borde que conviven con los 11 tipos — el plan lo suma como sección
+   "Complemento — borde infinito" cuando cfg.infinity (auditor: el contenido
+   estaba escrito pero era código muerto). Los rubros del weir entran al
+   presupuesto (estanque compensador m³ en oleada 1, rejilla de nivel ml en
+   oleada 3) y el gate exige alcanzabilidad con una pileta real con weir.
+6. **PHASE_DURATIONS.infinity agregado**: el cronograma de Obra tenía un fallback
+   oculto para el borde infinito; el gate ahora exige biyección dura (sin fallback).
+7. **Informe imprimible `plan-maestro-<tipo>.html`** autocontenido (mismo plan que
+   renderiza la app, pie con APP_VERSION): el dueño lo manda al capataz por WhatsApp.
+
 ## OLA TANQUE AUSTRALIANO (25/12/2026) — v4.6.0
 
 **Pedido del dueño:** «Hace todo.. y si se puede enterrar toda también me gustaría

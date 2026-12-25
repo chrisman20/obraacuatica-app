@@ -12,12 +12,14 @@ const Obra = (() => {
   /* pie con marca: lo vendido se entrega (P0 TOTE r1) — gratis lleva marca,
      Pro/White sin marca (o con la marca del cliente en white) */
   function pieMarca() {
+    // versión de RELEASE (APP_VERSION, regla 18) — DATA_VERSION es de esquema y no se muestra al cliente
+    const ver = typeof APP_VERSION !== "undefined" ? "v" + APP_VERSION : (typeof DATA_VERSION !== "undefined" ? DATA_VERSION : "");
     const conCobro = typeof Cobro !== "undefined";
     if (conCobro && !Cobro.marcaRequerida()) {
       const bt = Cobro.branding().texto;
-      return bt ? "Generado con " + bt + " " + DATA_VERSION : "";
+      return bt ? "Generado con " + bt + " " + ver : "";
     }
-    return "Generado con ObraAcuatica " + (typeof DATA_VERSION !== "undefined" ? DATA_VERSION : "");
+    return "Generado con ObraAcuatica " + ver;
   }
 
   const TRACK_PHASES = ["pre", "struct", "water", "install", "startup"];
@@ -95,12 +97,19 @@ const Obra = (() => {
 
     let html = "";
 
+    /* --- PLAN MAESTRO: compras · logística · producción · inicio · desarrollo · final --- */
+    const plan = (typeof PlanObra !== "undefined")
+      ? PlanObra.build(cfg, STATE.geo, STATE.hyd, STATE.mat, budgetOf(STATE), sch)
+      : null;
+    if (plan) html += masterCards(STATE, plan);
+
     /* --- datos del cliente + inicio --- */
+    const escAttr = v => (typeof Sec !== "undefined" && Sec.escapeHtml) ? Sec.escapeHtml(String(v ?? "")) : String(v ?? "");
     html += `<div class="card">
       <h2>Proyecto y cliente</h2>
       <div class="form-row">
-        <label>Cliente <input type="text" id="obClient" value="${st.clientName}" placeholder="Nombre del cliente"></label>
-        <label>Teléfono <input type="text" id="obPhone" value="${st.clientPhone}" placeholder="+54 ..."></label>
+        <label>Cliente <input type="text" id="obClient" value="${escAttr(st.clientName)}" placeholder="Nombre del cliente"></label>
+        <label>Teléfono <input type="text" id="obPhone" value="${escAttr(st.clientPhone)}" placeholder="+54 ..."></label>
         <label>Inicio de obra <input type="date" id="obStart" value="${st.startDate}"></label>
         <label>Fin estimado <input type="text" value="${fmtDate(sch.end)}" readonly></label>
       </div>
@@ -192,6 +201,157 @@ const Obra = (() => {
 
   function fmt(n) { return n.toLocaleString("es-AR", { maximumFractionDigits: 2 }); }
 
+  /* ============================================================
+     PLAN MAESTRO — cards de la pestaña + informe imprimible.
+     Los montos SIEMPRE del presupuesto real (PlanObra).
+     ============================================================ */
+  function budgetOf(STATE) {
+    const P = (typeof UI !== "undefined" && UI.getPrices) ? UI.getPrices() : DEFAULT_PRICES;
+    return Engine.computeBudget(STATE.cfg, STATE.geo, STATE.hyd, STATE.mat, P);
+  }
+
+  function proveedorDe(key) {
+    const p = ITEM_PROVIDER[key];
+    return p ? PROVIDERS[p].icon + " " + PROVIDERS[p].name : "—";
+  }
+
+  function listaPasos(steps) {
+    return `<ul class="obra-list">${steps.map(s => `<li>
+      <span class="ob-step">${s.t}${s.cn ? `<span class="cn">⚠ ${s.cn.replace(/^CN:?\s*/, "")}</span>` : ""}</span>
+    </li>`).join("")}</ul>`;
+  }
+
+  function masterCards(STATE, plan) {
+    const { cfg } = STATE;
+    let h = `<div class="card">
+      <h2>🧭 Plan maestro de obra — ${cfg.tdef.name}</h2>
+      <p class="hint">El ciclo completo para que la obra salga bien: <b>compras por oleadas</b> (con los montos de tu presupuesto), <b>logística</b> de entregas y acopio, <b>producción y armado</b>, y el camino <b>inicio → desarrollo → final</b> con el control de salida de cada etapa. Imprimilo y colgalo en obra.</p>
+      <div class="next-step" style="justify-content:flex-start">
+        <button class="btn primary" id="btnMasterPlan" type="button">🖨 Plan maestro completo (imprimir)</button>
+      </div>
+    </div>`;
+
+    /* compras */
+    h += `<div class="card"><h2>🛒 Compras por oleadas</h2>
+      <p class="hint">Qué se pide, CUÁNDO se dispara y cuánto representa del presupuesto — los montos salen del cálculo real, no de una lista fija.</p>
+      ${plan.shopping.waves.filter(w => w.items.length).map(w => `
+        <h3 class="phase-title">${w.icon} Oleada ${w.n} — ${w.label} · <b>${fmtARS(w.total)}</b> (${w.pct}% del presupuesto de materiales)</h3>
+        <p class="hint"><b>Cuándo:</b> ${w.cuando}<br><b>Plazo (lead):</b> ${w.lead}</p>
+        <div class="table-wrap"><table><tr><th>Rubro</th><th>Cant.</th><th>Unidad</th><th>Dónde comprarlo</th><th>Subtotal</th></tr>
+        ${w.items.map(i => `<tr><td>${i.name}</td><td>${fmt(i.qty)}</td><td>${i.unit}</td><td>${proveedorDe(i.key)}</td><td>${fmtARS(i.qty * i.price)}</td></tr>`).join("")}
+        </table></div>`).join("")}
+      ${plan.shopping.sinClasificar.length ? `<p class="hint">⚠ Rubros sin oleada asignada (se compran en la 4): <b>${plan.shopping.sinClasificar.join(", ")}</b></p>` : ""}
+    </div>`;
+
+    /* logística */
+    h += `<div class="card"><h2>🚚 Logística — entregas y acopio</h2>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr">
+        <div><h3 class="phase-title">📦 Entregas</h3>${listaPasos(plan.logistics.entrega.map(t => ({ t })))}</div>
+        <div><h3 class="phase-title">🏠 Acopio en obra</h3>${listaPasos(plan.logistics.acopio.map(t => ({ t })))}</div>
+      </div>
+      <p class="hint">⚠ <b>Alerta del sistema:</b> ${plan.logistics.alerta}</p>
+      ${plan.infLogistics ? `<h3 class="phase-title">🌊 Complemento — borde infinito</h3>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr">
+        <div><h3 class="phase-title">📦 Entregas del weir</h3>${listaPasos(plan.infLogistics.entrega.map(t => ({ t })))}</div>
+        <div><h3 class="phase-title">🏠 Acopio del weir</h3>${listaPasos(plan.infLogistics.acopio.map(t => ({ t })))}</div>
+      </div>
+      <p class="hint">⚠ <b>Alerta del weir:</b> ${plan.infLogistics.alerta}</p>` : ""}
+    </div>`;
+
+    /* producción + armado */
+    h += `<div class="card"><h2>🏗️ Producción y armado</h2>
+      <h3 class="phase-title">🏭 Se fabrica ANTES (fábrica/taller)</h3>${listaPasos(plan.production.previo.map(t => ({ t })))}
+      <h3 class="phase-title">⚙️ Secuencia de armado en obra</h3>${listaPasos(plan.production.armado.map(t => ({ t })))}
+      ${plan.infProduction ? `<h3 class="phase-title">🌊 Complemento — borde infinito</h3>
+      <h3 class="phase-title">🏭 Previo propio del weir</h3>${listaPasos(plan.infProduction.previo.map(t => ({ t })))}
+      <h3 class="phase-title">⚙️ Armado del weir</h3>${listaPasos(plan.infProduction.armado.map(t => ({ t })))}` : ""}
+    </div>`;
+
+    /* desarrollo fase a fase */
+    h += `<div class="card"><h2>⚙️ Desarrollo fase a fase — compras + logística + control de salida</h2>
+      <div class="table-wrap"><table><tr><th>Fase</th><th>Compras en obra</th><th>Logística del día</th><th>Salida (no se avanza sin esto)</th></tr>
+      ${plan.desarrollo.map(d => `<tr>
+        <td><b>${PHASE_LABELS[d.ph]}</b></td>
+        <td>${d.waveLabel}</td>
+        <td>${d.logistica}</td>
+        <td>${d.salida}</td></tr>`).join("")}
+      </table></div>
+    </div>`;
+
+    /* inicio + final */
+    h += `<div class="card"><h2>🚀 Inicio de obra — antes del día 1</h2>${listaPasos(plan.inicio)}</div>`;
+    h += `<div class="card"><h2>🏁 Final de obra — entrega exitosa</h2>
+      ${listaPasos(plan.final)}
+      ${plan.production.entregaFinal ? `<p class="hint">📌 <b>Entrega propia de este sistema:</b> ${plan.production.entregaFinal}</p>` : ""}
+      ${plan.infProduction?.entregaFinal ? `<p class="hint">📌 <b>Entrega propia del borde infinito:</b> ${plan.infProduction.entregaFinal}</p>` : ""}
+    </div>`;
+    return h;
+  }
+
+  /* informe imprimible autocontenido (mismo contenido, estilos propios) */
+  function masterPlanHTML(STATE) {
+    const { cfg, geo, hyd } = STATE;
+    const plan = PlanObra.build(cfg, geo, hyd, STATE.mat, budgetOf(STATE), schedule(cfg, load(cfg)));
+    const filaPasos = steps => steps.map(s => `<li>${s.t}${s.cn ? ` <small style="color:#a05a00">⚠ ${s.cn.replace(/^CN:?\s*/, "")}</small>` : ""}</li>`).join("");
+    const filaCompra = w => `
+      <h3>${w.icon} Oleada ${w.n} — ${w.label} · <b>${fmtARS(w.total)}</b> (${w.pct}% del presupuesto de materiales)</h3>
+      <p class="meta"><b>Cuándo:</b> ${w.cuando} · <b>Plazo:</b> ${w.lead}</p>
+      <table><tr><th>Rubro</th><th>Cant.</th><th>Unidad</th><th>Dónde</th><th>Subtotal</th></tr>
+      ${w.items.map(i => `<tr><td>${i.name}</td><td>${fmt(i.qty)}</td><td>${i.unit}</td><td>${proveedorDe(i.key)}</td><td>${fmtARS(i.qty * i.price)}</td></tr>`).join("")}</table>`;
+    return `<!DOCTYPE html><html lang="es-AR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan maestro de obra — ${cfg.tdef.name} ${cfg.L}×${cfg.W}</title>
+<style>
+  body{font-family:"Segoe UI",system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1.2rem;color:#1d2b35;background:#fbfbf8;line-height:1.55}
+  h1{color:#0d7c93;margin-bottom:0.2rem}h2{color:#0d7c93;border-bottom:2px solid #bde9f2;padding-bottom:0.3rem;margin-top:2rem}h3{color:#0d5f73;margin-bottom:0.3rem}
+  .meta{color:#6b7c8a;font-size:0.9rem}
+  table{width:100%;border-collapse:collapse;font-size:0.9rem;margin:0.6rem 0}
+  th{background:#eaf6f9;color:#0d5f73;text-align:left;padding:0.5rem;border:1px solid #cfe4ea;font-size:0.78rem;text-transform:uppercase}
+  td{padding:0.5rem;border:1px solid #dfe9ec;vertical-align:top}
+  li{margin:0.35rem 0}
+  .alerta{background:#fff4e0;border:1px solid #e8c88f;border-radius:10px;padding:0.7rem 1rem}
+  footer{margin-top:2.5rem;border-top:1px solid #d9e6ea;padding-top:0.8rem;color:#8aa0ac;font-size:0.78rem}
+  @media print{body{margin:0;background:#fff}}
+</style></head><body>
+<h1>Plan maestro de obra</h1>
+<p class="meta">${cfg.tdef.name} · ${cfg.L} × ${cfg.W} m · ${fmt(geo.volume)} m³ · ${fmtDate(new Date())} · ObraAcuática</p>
+
+<h2>🛒 Compras por oleadas</h2>
+${plan.shopping.waves.filter(w => w.items.length).map(filaCompra).join("")}
+${plan.shopping.sinClasificar.length ? `<p class="meta">⚠ Sin oleada asignada (van en la 4): ${plan.shopping.sinClasificar.join(", ")}</p>` : ""}
+
+<h2>🚚 Logística — entregas y acopio</h2>
+<h3>📦 Entregas</h3><ul>${filaPasos(plan.logistics.entrega.map(t => ({ t })))}</ul>
+<h3>🏠 Acopio en obra</h3><ul>${filaPasos(plan.logistics.acopio.map(t => ({ t })))}</ul>
+<div class="alerta">⚠ <b>Alerta del sistema:</b> ${plan.logistics.alerta}</div>
+${plan.infLogistics ? `<h3>🌊 Complemento — borde infinito</h3>
+<h3>📦 Entregas del weir</h3><ul>${filaPasos(plan.infLogistics.entrega.map(t => ({ t })))}</ul>
+<h3>🏠 Acopio del weir</h3><ul>${filaPasos(plan.infLogistics.acopio.map(t => ({ t })))}</ul>
+<div class="alerta">⚠ <b>Alerta del weir:</b> ${plan.infLogistics.alerta}</div>` : ""}
+
+<h2>🏗️ Producción y armado</h2>
+<h3>🏭 Se fabrica antes</h3><ul>${filaPasos(plan.production.previo.map(t => ({ t })))}</ul>
+<h3>⚙️ Secuencia de armado en obra</h3><ul>${filaPasos(plan.production.armado.map(t => ({ t })))}</ul>
+${plan.infProduction ? `<h3>🌊 Armado del weir (borde infinito)</h3><ul>${filaPasos(plan.infProduction.previo.map(t => ({ t })))}${filaPasos(plan.infProduction.armado.map(t => ({ t })))}</ul>` : ""}
+
+<h2>🚀 Inicio de obra</h2>
+<ul>${filaPasos(plan.inicio)}</ul>
+
+<h2>⚙️ Desarrollo fase a fase</h2>
+<table><tr><th>Fase</th><th>Compras en obra</th><th>Logística del día</th><th>Salida</th></tr>
+${plan.desarrollo.map(d => `<tr><td><b>${PHASE_LABELS[d.ph]}</b></td><td>${d.waveLabel}</td><td>${d.logistica}</td><td>${d.salida}</td></tr>`).join("")}</table>
+<p class="meta">Cronograma estimado: ${plan.cronograma.totalWeeks} semanas (${fmtDate(plan.cronograma.start)} → ${fmtDate(plan.cronograma.end)})</p>
+
+<h2>🏁 Final de obra</h2>
+<ul>${filaPasos(plan.final)}</ul>
+${plan.production.entregaFinal ? `<div class="alerta">📌 <b>Entrega propia de este sistema:</b> ${plan.production.entregaFinal}</div>` : ""}
+${plan.infProduction?.entregaFinal ? `<div class="alerta">📌 <b>Entrega propia del borde infinito:</b> ${plan.infProduction.entregaFinal}</div>` : ""}
+
+<footer>${pieMarca() ? pieMarca() + " · " : ""}${fmtDate(new Date())} · Los montos salen del presupuesto vigente — refrescalo antes de cada compra.</footer>
+</body></html>`;
+  }
+
+
   /* ---------- eventos ---------- */
   function wire(STATE, st) {
     const { cfg } = STATE;
@@ -225,6 +385,10 @@ const Obra = (() => {
       navigator.clipboard?.writeText(txt);
       const b = $("btnClientLink");
       b.textContent = "✅ Copiado"; setTimeout(() => b.textContent = "🔗 Copiar resumen para WhatsApp", 1800);
+    });
+
+    $("btnMasterPlan")?.addEventListener("click", () => {
+      download(masterPlanHTML(STATE), `plan-maestro-${cfg.type}-${cfg.L}x${cfg.W}.html`, "text/html");
     });
   }
 

@@ -2,11 +2,12 @@
    Cache-first con precache de la app completa (todo local,
    sin llamadas externas): primera visita guarda, de ahí en
    más abre instantáneo y SIN internet (PWA instalable). */
-const CACHE = "obracuatica-v4.6";
-const V = "?v=4.6";   // bump junto con CACHE: cambia la query = recurso nuevo, nunca colisión de versiones
+const CACHE = "obracuatica-v4.7";
+const V = "?v=4.7";   // bump junto con CACHE: cambia la query = recurso nuevo, nunca colisión de versiones
 const ASSETS = [
   "./", "./index.html", "./styles.css" + V,
   "./data.js" + V, "./dialogos.js" + V, "./medir.js" + V, "./cobro.js" + V, "./protocols.js" + V, "./engine.js" + V,
+  "./planobra.js" + V,
   "./planos.js" + V, "./ilustraciones.js" + V, "./obra.js" + V,
   "./proveedores.js" + V, "./ia.js" + V, "./sec-core.js" + V, "./auth.js" + V,
   "./enterprise.js" + V, "./ui.js" + V,

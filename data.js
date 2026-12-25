@@ -94,8 +94,8 @@ const Freemium = {
 
 /* Fotos reales por tipo (CC descargadas localmente — ver CREDITS-FOTOS.md).
    ?v= para cache-busting: cada release se bump junto con SW. */
-const IMG_V = "?v=4.6";
-window.APP_VERSION = "4.6"; // fuente única de la versión de release (Sentry/medir.js la leen — regla 18)
+const IMG_V = "?v=4.7";
+window.APP_VERSION = "4.7"; // fuente única de la versión de release (Sentry/medir.js la leen — regla 18)
 const PHOTOS = {
   hero: "img/hero.jpg" + IMG_V,
   arena: "img/arena.jpg" + IMG_V,
@@ -717,6 +717,8 @@ const CHEM_ROUTINE = {
 const DEFAULT_PRICES = {
   excav:      { name: "Movimiento de suelo / excavación m³", unit: "m³", price: 18000, note: "A mano o minicargadora según acceso" },
   hormigon:   { name: "Hormigón H-21 estructurale (bomba incluida)", unit: "m³", price: 320000 },
+  estanqueComp:{ name: "Estanque compensador del borde infinito (hormigón + imperm.)", unit: "m³", price: 360000, note: "Estructura del estanque: muro + losa + encofrado" },
+  grating:    { name: "Rejilla de nivel sobre el weir", unit: "ml", price: 42000, note: "Rejilla rebatible plástica/inox" },
   acero:      { name: "Acero AD420- malla + barras armado", unit: "kg", price: 4200 },
   venecita:   { name: "Venecita simil Bali 10x10 (Palau)", unit: "m²", price: 98000, note: "Verificar m²/caja real del proveedor" },
   adhesivo:   { name: "Adhesivo Klaukol Blanco Pro (bolsa 30 kg)", unit: "bolsa", price: 38000 },
@@ -813,6 +815,8 @@ const ITEM_PROVIDER = {
   contraCorriente: "piscina", kitHidro: "piscina", epoxiM2: "ferreteria",
   contenedor20: "naviera", vidrioLam: "vidrieria", estructuraElev: "metalurgica",
   copingMadera: "corralon", copingMosaico: "importador", deckMadera: "corralon",
+  sombraM2: "metalurgica", pinturaChapa: "ferreteria",
+  estanqueComp: "corralon", grating: "piscina",
   innTanning: "fabrica", innSwimbar: "metalurgica", innCascada: "piscina",
   innFuente: "piscina", innSolarHeat: "piscina", innAuto: "piscina",
   innRgbMusic: "piscina", innArenaReal: "corralon"
@@ -839,6 +843,7 @@ const PHASE_DURATIONS = {
   plunge:       { pre: 0.5, struct: 0.5, water: 0.5, install: 0.5, startup: 0.5 },
   endless:      { pre: 0.5, struct: 1.5, water: 1, install: 0.5, startup: 0.5 },
   spa:          { pre: 0.5, struct: 1.5, water: 1, install: 1, startup: 0.5 },
+  infinity:     { pre: 1, struct: 2.5, water: 1, install: 1, startup: 0.5 },
   australiano:  { pre: 1, struct: 1, water: 1, install: 0.5, startup: 0.5 }
 };
 

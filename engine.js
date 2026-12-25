@@ -493,6 +493,9 @@ const Engine = (() => {
     else add("cloro", 1, "arranque de temporada");
     if (cfg.infinity) {
       add("bombaInf", 1, `${hyd.infPumpHP} HP · ${hyd.infFlow} m³/h de rebalse`);
+      // estanque compensador: estructura ≈ 1,8× el volumen de agua (muro + losa + encofrado), piso mínimo 1,2 m³
+      add("estanqueComp", Math.max(1.2, r2(hyd.basinVol * 1.8)), `estanque compensador ${hyd.basinDim} (${hyd.basinPct}% del volumen)`);
+      if (hyd.gratingM) add("grating", hyd.gratingM, "rejilla de nivel sobre el canal de rebalse");
     }
 
     // detalles y confort
