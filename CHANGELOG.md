@@ -3,6 +3,39 @@
 Formato: versiones del release (SW/`?v=`) con su ola. La fuente única de la versión
 es `data.js` → `window.APP_VERSION` + `sw.js` CACHE + `?v=` de index (regla 18).
 
+## v4.6.0 — OLA TANQUE AUSTRALIANO (25/12/2026)
+
+### Nuevo tipo 11: ⭕ Tanque australiano (pedido del dueño)
+- **POOL_TYPES.australiano**: tanque circular de chapa ondulada galvanizada +
+  losa H-21 + liner PVC armado 0,8-1,0 mm sobre aislación EPE. costRel 0,65,
+  finishes pvc/micro/venecita, turnover 4 h.
+- **Forma "Redonda"** nueva en fShape (circle): perímetro π·L + área π/4 con
+  L=W=diámetro + warning si L≠W (el círculo se carga igual en los dos campos).
+- **AUST_INSTALL — 4 modos de instalación** (select fInstal que cambia el motor):
+  `piso` (losa superficial) · `semi` (50% enterrada: excavación media + cuna +
+  relleno perimetral) · `enterrada` (completa: excavación total + relleno +
+  **drenaje caño perforado + cámpana**) · `elevada` (estructura/torre por m²).
+- **Materiales por modo** (computeMaterials): chapa m² (perímetro × altura+0,25 ×1,05)
+  → módulos (3,7 m² c/u) + kg; liner y aislación por piso+pared; perfiles 2×perímetro;
+  losa interna H-21; excav/relleno/dren según modo; estructura por m² en elevada.
+- **Presupuesto**: 8 precios nuevos (chapaAust, linerPVC, aislEPE, perfilAust,
+  relleno, drenPerf, sombraM2, pinturaChapa) + ítems por modo.
+- **Anti-calor (2 innovaciones nuevas con priceKey por m²)**: `sombra`
+  (pérgola/malla sobre el espejo, por floorArea) + `chapaClara` (pintura
+  poliuretano claro exterior, por chapaM2) → 11 innovaciones en total.
+- **Flotación adaptada**: el aviso ALTO de flotación (tanque liviano vacío +
+  napa) aplica al australiano SOLO en semi/enterrada; el peso incluye la chapa kg.
+- **Protocolos.australianos** (fase completa con CN): trazado con radio de soga,
+  losa nivelada ±5 mm, armado por anillos con bulones, torre calculada 1 m³ = 1 t,
+  liner soldado en obra + prueba de vacío + llenado 72 h, relleno SIMULTÁNEO al
+  llenado (contra-presión pareja), drenaje accesible, bridas estancas
+  skimmer/retornos, ventilación en enterrada, pintura sobre galvanizado con
+  imprimación, invernada sin vaciar enterrada (flota).
+- **Ilustración SVG propia** (sección circular: chapa zigzag + liner + deck +
+  pérgola) + **rama del asistente IA** (los 4 estilos + anti-calor + flotación).
+- Docs al día (regla 18): README (11 tipos · 11 innovaciones · 12 sistemas),
+  APP_VERSION/IMG_V 4.6, sw.js CACHE/V 4.6, index ?v=4.6.
+
 ## v4.5.0 — OLA REGLA 24: estadísticas de uso (18/11/2026)
 
 ### Embudo (PROTOCOLO-ESTADISTICAS-DE-USO.md)

@@ -24,6 +24,7 @@ const Engine = (() => {
         const h = ((a - b) ** 2) / ((a + b) ** 2);
         return Math.PI * (a + b) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
       }
+      case "circle": return Math.PI * L; // tanque australiano: L = diámetro
       case "roman": return 2 * (L + W) * 1.05; // escaleras romanas agregan borde
       case "free": return 2 * (L + W) * 1.15;  // curvas orgánicas suman desarrollo
       default: return 2 * (L + W);
@@ -32,7 +33,7 @@ const Engine = (() => {
 
   /* factor de área para formas curvas (piso equivalente) */
   function areaFactor(shape) {
-    if (shape === "oval") return Math.PI / 4;     // elipse / rect
+    if (shape === "oval" || shape === "circle") return Math.PI / 4; // elipse/círculo / rect
     if (shape === "free") return 0.95;            // curvas restan esquinas
     return 1;
   }
@@ -59,6 +60,7 @@ const Engine = (() => {
       use: val("fUse"),
       borderType, infinity: BT.inf, infSides: BT.sides,
       terrain: val("fTerrain"),
+      instal: val("fInstal") || "piso",   // modo de instalación del tanque australiano
       copingType: val("fCopingType"),
       deck: chk("fDeck"), deckW: num("fDeckW", 2), deckMat: val("fDeckMat") || "madera",
       finish: val("fFinish"),
@@ -107,7 +109,7 @@ const Engine = (() => {
     // profundidad media de paredes (zona nado)
     const dAvg = (dMin + dMax) / 2;
 
-    if (solarium && solW < L - 1) {
+    if (solarium && solW < L - 1 && shape !== "circle") { // el solarium húmedo es rectangular — en círculo se ignora (warn abajo)
       // lógica del Excel 4x8: solarium interno en un extremo a 0,30 m
       g.solArea = r2(solW * W * areaFactor(shape));
       g.swimLen = r1(L - solW);
@@ -144,6 +146,8 @@ const Engine = (() => {
     if (solarium && solW >= L - 1) g.warns.push("El solarium es casi tan largo como la pileta: reducir ancho de solarium o desmarcarlo.");
     if (dAvg > 0 && g.volume / g.surfacTotal > 1.8) g.warns.push("Relación volumen/superficie alta: verificá que las profundidades no estén duplicadas.");
     if (shape === "oval" || shape === "free") g.warns.push("Forma curva: las medidas L×W son la caja envolvente; el perímetro y área ya llevan el factor de forma aplicado.");
+    if (shape === "circle" && Math.abs(L - W) > 0.05) g.warns.push("Tanque circular: Largo y Ancho son el MISMO diámetro — cargá el mismo número en los dos campos.");
+    if (solarium && shape === "circle") g.warns.push("Solarium húmedo en tanque circular: la geometría rectangular (muro drop + escalera) no aplica al cilindro y se ignoró. Para la zona de sol usá deck perimetral o pérgola/malla.");
     if (cfg.infinity && cfg.terrain === "flat") g.warns.push("Borde infinito en terreno plano: hay que generar el desnivel con estructura elevada (encarece la pared del weir).");
 
     return g;
@@ -286,7 +290,9 @@ const Engine = (() => {
 
     // solarium seco / deck perimetral
     if (cfg.deck && cfg.deckW > 0) {
-      m.deckArea = r2((geo.perimeter * cfg.deckW + 4 * cfg.deckW * cfg.deckW) * 1.05); // +5% cortes
+      m.deckArea = cfg.shape === "circle"
+        ? r2(Math.PI * (Math.pow(cfg.L / 2 + cfg.deckW, 2) - Math.pow(cfg.L / 2, 2)) * 1.05) // anillo circular: sin esquinas
+        : r2((geo.perimeter * cfg.deckW + 4 * cfg.deckW * cfg.deckW) * 1.05); // rect: +5% cortes
       m.deckMat = DECK_MATERIALS[cfg.deckMat]?.name || "";
     }
 
@@ -332,6 +338,30 @@ const Engine = (() => {
       m.hormigonM3 = r1(geo.wallArea * wallT + geo.floorArea * floorT + 1);
       m.aceroKg = Math.round(m.hormigonM3 * 85);
       m.excavM3 = r1(geo.volume * 1.45);
+    }
+    if (cfg.type === "australiano") {
+      delete m.impKg; delete m.impBags; // la estanqueidad es del liner sobre EPE — sin impermeabilizante (auditor hallazgo 6)
+      // chapa por módulos curvos (3,40 × 1,08 m ≈ 3,7 m²), liner y aislación sobre todo el interior
+      const chapaH = (cfg.dMin + cfg.dMax) / 2 + 0.25;              // franja superior + asiento en losa
+      m.chapaM2 = r2(geo.perimeter * chapaH * 1.05);
+      m.chapaModulos = Math.ceil(m.chapaM2 / 3.7);
+      m.chapaKg = Math.round(m.chapaM2 * 12);                        // chapa ondulada galv. ~12 kg/m²
+      m.linerM2 = r2((geo.floorArea + geo.wallArea) * 1.12);         // solapes + refuerzo de fondo
+      m.aislM2 = r2((geo.floorArea + geo.wallArea) * 1.05);
+      m.perfilML = r2(geo.perimeter * 2);                            // anillo superior + inferior
+      m.hormigonM3 = r1(geo.floorArea * 0.12 + 0.4);                 // losa base
+      m.aceroKg = Math.round(m.hormigonM3 * 60);
+      if (cfg.instal === "piso") m.excavM3 = r1(geo.floorArea * 0.4); // faja de nivelación + cámara
+      if (cfg.instal === "semi") {
+        m.excavM3 = r1(geo.floorArea * (cfg.dMax * 0.55) * 1.25);
+        m.rellenoM3 = r1(geo.perimeter * (cfg.dMax * 0.55) * 0.30);  // cuna granular perimetral
+      }
+      if (cfg.instal === "enterrada") {
+        m.excavM3 = r1(geo.floorArea * (cfg.dMax + 0.35) * 1.30);
+        m.rellenoM3 = r1(geo.perimeter * (cfg.dMax + 0.35) * 0.30);
+        m.drenML = r1(geo.perimeter + 4);                            // caño perforado + cámpana
+      }
+      if (cfg.instal === "elevada") m.estructuraM2 = r2(geo.floorArea);
     }
 
     // hidráulica → ítems para presupuesto
@@ -423,6 +453,15 @@ const Engine = (() => {
     }
     if (cfg.type === "vidrio") add("vidrioLam", mat.glassM2, "paño lateral laminado/acrílico + marcos");
     if (cfg.type === "suspendida") add("estructuraElev", mat.estructuraM2, "acero de apoyo calculado");
+    if (cfg.type === "australiano") {
+      add("chapaAust", mat.chapaM2, `${mat.chapaModulos} módulos curvos`);
+      add("linerPVC", mat.linerM2, "soldado en obra sobre aislación");
+      add("aislEPE", mat.aislM2);
+      add("perfilAust", mat.perfilML, "anillo superior + inferior + bulones");
+      if (mat.rellenoM3) add("relleno", mat.rellenoM3, "cuna granular compactada por capas");
+      if (mat.drenML) add("drenPerf", mat.drenML, "caño perforado + gravilla + cámpana");
+      if (mat.estructuraM2) add("estructuraElev", mat.estructuraM2, "torre/estructura calculada (1 m³ de agua = 1 t)");
+    }
     if (cfg.type === "endless") add("contraCorriente", 1, hyd.ccFlow || "60-110 m³/h regulable");
     if (cfg.type === "spa") add("kitHidro", 1, "bomba jets + blower + boquillas");
     const ck = COPINGS[cfg.copingType]?.priceKey;
@@ -434,7 +473,12 @@ const Engine = (() => {
     (cfg.innovations || []).forEach(id => {
       const inn = INNOVATIONS.find(i => i.id === id);
       if (!inn) return;
-      if (inn.perM2) add("deckAtermico", mat.deckArea || r2(geo.surfacBuy * 0.5), "atérmicas GRC en deck/pisos");
+      if (inn.priceKey) {
+        // innovación por m² con área propia declarada (sombra: espejo · chapaClara: chapa)
+        const area = inn.perM2Key === "chapaM2" ? (mat.chapaM2 || 0) : geo[inn.perM2Key] || 0;
+        add(inn.priceKey, area, inn.name.replace(/ \(.*\)$/, ""));
+      }
+      else if (inn.perM2) add("deckAtermico", mat.deckArea || r2(geo.surfacBuy * 0.5), "atérmicas GRC en deck/pisos");
       else add("inn" + id.charAt(0).toUpperCase() + id.slice(1), 1, inn.name.replace(/ \(.*\)$/, ""));
     });
 

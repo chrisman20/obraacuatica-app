@@ -22,6 +22,8 @@ const medir = read("medir.js");
 const auth = read("auth.js");
 const index = read("index.html");
 const datajs = read("data.js");
+// La versión se lee de data.js (fuente única, regla 18): el gate no se vuelve a romper en cada bump.
+const VAPP = (datajs.match(/APP_VERSION = "([^"]+)"/) || [])[1] || "?";
 const styles = read("styles.css");
 const corazon = read("CORAZON.md");
 const webhook = read(path.join("functions", "api", "cobro", "webhook.js"));
@@ -60,7 +62,7 @@ async function correrMedir(cfg) {
   const sandbox = {};
   sandbox.window = sandbox;
   sandbox.CONFIG = { analytics: cfg || {} };
-  sandbox.APP_VERSION = "4.5"; // fuente única de la versión (data.js en el navegador)
+  sandbox.APP_VERSION = VAPP; // fuente única de la versión (data.js en el navegador)
   sandbox.addEventListener = (ev, fn) => { (sandbox.__listeners = sandbox.__listeners || {})[ev] = fn; };
   sandbox.document = {
     addEventListener: (ev, fn) => { (sandbox.__docListeners = sandbox.__docListeners || {})[ev] = fn; },
@@ -90,7 +92,7 @@ async function correrMedir(cfg) {
   check("regla 24: error_js cae al vocabulario desde el capturador global (saneado, 200 chars)", sin.sandbox.__medidos.includes("error_js"));
   check("regla 24 §7: el texto de auxilio lleva app + versión + paso con su etiqueta", (() => {
     const t = sin.sandbox.Medir.textoAuxilio();
-    return t.startsWith("obracuatica v4.5") && t.includes("paso_1") && t.includes("(Configurá)") && t.includes("algo no anda: ");
+    return t.startsWith("obracuatica v" + VAPP) && t.includes("paso_1") && t.includes("(Configurá)") && t.includes("algo no anda: ");
   })());
 
   // Con key sembrada (la mordida): la instrumentación queda VIVA, no muerta en silencio.

@@ -2,7 +2,7 @@
 
 App web **PWA instalable** (100% en tu navegador: estática, sin build, funciona offline) que funciona como especialista de proyecto para fabricar y construir piletas — con **3 áreas por rol (Cliente · Profesional · Proveedor)**, fotografía real, landing premium, seguridad grado bancario y asistente IA de doble motor.
 
-**Estado: v4.1 — pase de madurez 15/11/2026.** Incluye color de agua por revestimiento con maqueta SVG, matriz de permisos por rol con `can()`, comparador A/B, balance térmico, verificación de flotación, IA con streaming + memoria, export a Odoo, PWA completa con iconos PNG. Pendiente del dueño (bandeja): link real de Mercado Pago + `pagos_activos: true` en data.js, WhatsApp real en `CONFIG.whatsapp`, credenciales PostHog/Sentry/Turnstile y deploy a dominio (ver PENDIENTES-DEL-DUENO.md).
+**Estado: v4.6 — ola Tanque Australiano 25/12/2026.** Incluye color de agua por revestimiento con maqueta SVG, matriz de permisos por rol con `can()`, comparador A/B, balance térmico, verificación de flotación, IA con streaming + memoria, export a Odoo, PWA completa con iconos PNG. Pendiente del dueño (bandeja): link real de Mercado Pago + `pagos_activos: true` en data.js, WhatsApp real en `CONFIG.whatsapp`, credenciales PostHog/Sentry/Turnstile y deploy a dominio (ver PENDIENTES-DEL-DUENO.md).
 
 **Cómo usarla:** abrir `index.html` doble click, o servirla (`python -m http.server`). En dominio HTTPS se vuelve instalable en el celular (PWA) con las passkeys activas. Guía de publicación: `DEPLOY.md`.
 
@@ -10,7 +10,7 @@ App web **PWA instalable** (100% en tu navegador: estática, sin build, funciona
 
 | Pestaña | Contenido |
 |---|---|
-| 1 · Configurá | 10 tipos de pileta: Arena/Bali · Tradicional hormigón · Prefabricada GRC de fábrica · Natural/bio · 🚢 Contenedor marítimo · 🪟 Vidrio/acrílico · 🏙️ Suspendida/rooftop · 🍸 Plunge/cocktail · 🏊 Nado contra corriente · ♨️ Spa/hidromasaje. Geometría con solarium húmedo, **4 tipos de borde** (skimmer, rebose perimetral, infinito 1 lado, infinito perimetral) + **6 copings**, **solarium seco/deck** con 5 materiales (incluye losetas atérmicas GRC propias), **9 innovaciones** seleccionables (tanning ledge, swim-up bar, cascadas, automatización, arena real…) y Detalles y confort (luces LED, escalera, bomba de calor, cobertor, ducha, robot) |
+| 1 · Configurá | 11 tipos de pileta: Arena/Bali · Tradicional hormigón · Prefabricada GRC de fábrica · Natural/bio · 🚢 Contenedor marítimo · ⭕ **Tanque australiano** (chapa galvanizada — 4 modos: sobre piso, semi-enterrada, enterrada completa, elevada) · 🪟 Vidrio/acrílico · 🏙️ Suspendida/rooftop · 🍸 Plunge/cocktail · 🏊 Nado contra corriente · ♨️ Spa/hidromasaje. Geometría con solarium húmedo, **4 tipos de borde** (skimmer, rebose perimetral, infinito 1 lado, infinito perimetral) + **6 copings**, **solarium seco/deck** con 5 materiales (incluye losetas atérmicas GRC propias), **11 innovaciones** seleccionables (tanning ledge, swim-up bar, cascadas, automatización, arena real, pérgola/malla de sombra, chapa pintada anti-calor…) y Detalles y confort (luces LED, escalera, bomba de calor, cobertor, ducha, robot) |
 | 2 · Resultados | Superficies y volumen (misma lógica del Excel `pileta-4x8-calculo-simil-bali`), hidráulica resumida, materiales (cajas, bolsas, pastina, impermeabilizante, coping) y cálculo específico del borde infinito (weir, rebalse, estanque compensador) |
 | 3 · Filtración | Comparador de 5 sistemas mecánicos (arena, vidrio, cartucho, diatomeas, biofiltro) + 6 de desinfección (cloro, sal, UV, ozono, oxígeno activo, sin química), dimensionado de equipo, skimmers/retornos/cañería y esquema de sala de máquinas |
 | 4 · Química | Rangos objetivo (pH, cloro, alcalinidad, dureza, cianúrico, ORP), calculadora de correcciones por volumen real y rutinas (diaria/semanal/mensual/apertura/invernada) |
@@ -45,7 +45,7 @@ obracuatica/
 ├── dialogos.js     → toasts + modales propios (3 salidas: ✕ / fondo / Escape) — cero alert nativo
 ├── cobro.js        → circuito de cobro (regla 21): PLANS, suscripción, checkout SIMULADO/MP
 ├── medir.js        → PostHog/Sentry/Turnstile inactivos por diseño (sin credencial = sin red)
-├── protocols.js    → protocolos de obra (11 sistemas) + fórmulas de fábrica + guía de moldes
+├── protocols.js    → protocolos de obra (12 sistemas, incluye tanque australiano con sus 4 modos) + fórmulas de fábrica + guía de moldes
 ├── engine.js       → motor puro (geometría, hidráulica, materiales, química, presupuesto)
 ├── planos.js       → generador de planos SVG (planta + axonométrica + 2 cortes, en vivo)
 ├── ilustraciones.js→ viñetas arquitectónicas SVG animadas por tipo de pileta

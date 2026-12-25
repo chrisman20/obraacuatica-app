@@ -213,6 +213,50 @@ const PROTOCOLS = {
     startup: [{ t: "Capacitar: el sistema consume agua extra por evaporación del film." }],
     maint: [{ t: "Semanal: canaleta + flotante. Mensual: arista sin calcáreo." }],
     winter: [{ t: "Purga de compensación + estanque al mínimo + lona." }]
+  },
+  australiano: {
+    pre: [
+      { t: "Decidir el MODO de instalación según terreno y napa: sobre piso (terreno firme), semi-enterrada (50%), enterrada completa o elevada sobre estructura.", cn: "CN: 2 m de sondeo o pozo de vista — con napa a menos de 1 m del fondo del tanque, enterrada completa NO." },
+      { t: "Terreno firme y nivelado para la losa (o pozo de excavación limpio en los modos enterrados).", cn: "CN: capacidad portante — un Ø5 × 1,2 m son 23 m³ ≈ 23 t." },
+      { t: "Kit completo: módulos curvos por anillo, perfiles superior e inferior, bulonería galvanizada, liner armado, aislación EPE + geotextil.", cn: "CN: contar módulos por anillo contra la tabla del fabricante ANTES de arrancar." },
+      { t: "Trazar el círculo con eje central + radio de soga: estaca en el centro y girar el radio.", cn: "CN: el círculo se controla midiendo N radios iguales desde el centro, no diagonales." }
+    ],
+    struct: [
+      { t: "MODO PISO: losa H-21 e=10-12 cm con malla, nivelada con láser (tolerancia ±5 mm).", cn: "CN: losa NIVELADA — un anillo torcido se ve para siempre." },
+      { t: "MODO SEMI / ENTERRADA: excavación con fondo + 30 cm de cuna granular (gravilla compactada) bajo el anillo inferior.", cn: "CN: fondo sin agua — si entra napa, bombear y colocar geomembrana de guardia." },
+      { t: "Montar los anillos de módulos curvos sobre el perfil inferior, atornillando por solape sin apriete final.", cn: "CN: mínimo 2 bulones por módulo — recorrer el anillo completo antes de apretar a torque." },
+      { t: "Perfil superior, verificar plomada del cilindro y apriete definitivo.", cn: "CN: plomada en 4 puntos ±1 cm en toda la altura." },
+      { t: "MODO ELEVADA: torre/plataforma metálica CALCULADA antes de montar el tanque (1 m³ = 1 t + bañistas + viento).", cn: "CN: planos firmados + anclajes a la losa de torre con pernos de expansión." },
+      { t: "Piso interno: capa de arena compactada + geotextil (o losa fina) sobre la base.", cn: "CN: sin piedras sueltas — el liner no perdona puntas." },
+      { t: "Revestir todo el interior con aislación EPE + geotextil de protección.", cn: "CN: 100% de pared y piso cubiertos — la chapa jamás a la vista del agua." }
+    ],
+    water: [
+      { t: "Soldar liner PVC armado 0,8-1,0 mm en obra: primero piso, después paredes, doble soldadura.", cn: "CN: prueba de vacío en cada cordón + llenado de prueba 72 h ANTES del deck." },
+      { t: "MODO SEMI / ENTERRADA: relleno granular perimetral compactado por capas de 20 cm SIMULTÁNEO al llenado (la chapa necesita contra-presión pareja).", cn: "CN: jamás rellenar seco de un solo lado — rellenar y llenar en niveles alternados." },
+      { t: "MODO ENTERRADA: drenaje con caño perforado + gravilla alrededor + cámpana de bombeo con salida a pozo o gravedad.", cn: "CN: la cámpana queda ACCESIBLE — el drenaje es la vida del tanque enterrado." },
+      { t: "Coronamiento: perfil superior + coping (losas GRC, madera composite) o deck perimetral que tape la chapa.", cn: "CN: junta perimetral sellada con poliuretano — nada rígido pegado a la chapa." },
+      { t: "ANTI-CALOR exterior: pintura poliuretano clara sobre la chapa + deck atérmico perimetral + pérgola/malla de sombra donde el sol pega directo.", cn: "CN: sobre galvanizado va imprimación para galvanizado y chapa LIMPIA y seca." }
+    ],
+    install: [
+      { t: "Skimmer de pared perforando la chapa con brida estanca + codo de succión (kit para tanque).", cn: "CN: anillo de goma por AMBOS lados de la chapa — sellado doble." },
+      { t: "Retornos y desagüe de fondo con pasamuros de brida, rodeados de aislación.", cn: "CN: prueba de presión de cañería 1,5x antes de soldar el liner encima." },
+      { t: "MODO ENTERRADA: ventilación superior (el aire tiene que entrar y salir) + tapa de inspección.", cn: "CN: sin ventila, el liner se succiona contra los retornos." },
+      { t: "Sala de máquinas cerca: bomba + filtro + tablero con diferencial 30 mA.", cn: "CN: todo eléctrico a > 1,5 m del borde." }
+    ],
+    startup: [
+      { t: "Llenado suave en niveles alternados con el relleno (modos enterrados) — el liner se acomoda al agua.", cn: "CN: acomodar pliegues del liner con el nivel a 20-30 cm." },
+      { t: "Filtración continua 48 h + química de arranque.", cn: "CN: medir pH/cloro al día 3 — el liner consume menos química que la venecita." }
+    ],
+    maint: [
+      { t: "Mensual: bulones visibles, tensión del liner y humedad exterior (modos enterrados).", cn: "CN: mancha de humedad afuera = investigar YA." },
+      { t: "Anual: retocar pintura de la chapa y óxido en cortes de bulones (epoxi galvanizado).", cn: "CN: un punto de óxido se corrige en 10 min — en 2 años es un agujero." },
+      { t: "Liner: pH/cloro estricto — el cloro mal dosificado lo decolora y lo fragiliza.", cn: "CN: jamás tirar granulado de cloro directo al agua." }
+    ],
+    winter: [
+      { t: "MODO ENTERRADA: NUNCA dejarlo vacío en temporada de lluvias — con napa alrededor FLOTA (el aviso de flotación del resultado lo calcula).", cn: "CN: mínimo 25-30% del volumen SIEMPRE." },
+      { t: "Modos piso/elevada: puede vaciarse, pero el tanque vacío es una vela.", cn: "CN: anclar o desarmar si hay alerta de viento fuerte." },
+      { t: "Cobertor + nivel bajo skimmer + algicida de invierno.", cn: "CN: purga de cañerías exteriores contra helada." }
+    ]
   }
 };
 

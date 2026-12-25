@@ -1,5 +1,30 @@
 # DECISIONES — obracuatica-web
 
+## OLA TANQUE AUSTRALIANO (25/12/2026) — v4.6.0
+
+**Pedido del dueño:** «Hace todo.. y si se puede enterrar toda también me gustaría
+saber y como. y hace redeploy» (tipo nuevo + cómo se entiera completa + redeploy).
+
+**Decisiones tomadas (defaults de la casa, sin preguntar — regla 15):**
+1. **Forma circle = caso matemático de oval con L=W** (Ramanujan a=b → π·L):
+   cero motor nuevo, warning si el dueño carga L≠W. El diámetro va en Largo y Ancho.
+2. **Los 4 modos de instalación cambian SOLO el bloque de materiales**
+   (excav/relleno/dren/estructura) — el resto del motor (hidráulica, química,
+   bordes, solarium) es común: cirugía mínima.
+3. **Enterrada completa = excavación total + relleno granular SIMULTÁNEO al
+   llenado + drenaje caño perforado + cámpana accesible + ventilación**: el
+   estándar del rubro para tanque liviano (la chapa necesita contra-presión
+   pareja y el drenaje es la vida del tanque enterrado).
+4. **Anti-calor como innovaciones con priceKey** (sombra por m² de espejo,
+   chapaClara por m² de chapa): el usuario las suma al presupuesto con un click,
+   no como texto suelto. El agua jamás toca la chapa (aislación EPE + geotextil
+   en el motor SIEMPRE).
+5. **Flotación solo en semi/enterrada**: el tanque australiano liviano vacío con
+   napa FLOTA (aviso ALTO) — en piso/elevada el check no aplica.
+6. **Redeploy a obraacuatica.com** (regla 31): el dominio hoy sirve la versión
+   vieja de sep/2026 en Netlify; se sube la v4.6 a Cloudflare Pages (project
+   obracuatica) y se verifica en vivo.
+
 ## PASE DE MADUREZ 15/11/2026 | 25.0/40 → 38.5/40 mecánico | brecha P0 cerrada
 
 **Auditoría 12 áreas (antes → después):**

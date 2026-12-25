@@ -95,6 +95,7 @@ const Plano = (() => {
   /* ---------- contorno de la pileta según forma (path/shape) ---------- */
   function poolShape(cfg, x, y, L, W, inset = 0) {
     const l = L - inset * 2, w = W - inset * 2, px = x + inset, py = y + inset;
+    if (cfg.shape === "circle") return `<circle cx="${px + l / 2}" cy="${py + w / 2}" r="${Math.min(l, w) / 2}" fill="none"/>`;
     if (cfg.shape === "oval") return `<ellipse cx="${px + l / 2}" cy="${py + w / 2}" rx="${l / 2}" ry="${w / 2}" fill="none"/>`;
     const rx = cfg.shape === "free" ? w * 0.48 : (cfg.shape === "roman" ? w * 0.12 : 0);
     return `<rect x="${px}" y="${py}" width="${l}" height="${w}" rx="${rx}" fill="none"/>`;
@@ -117,15 +118,21 @@ const Plano = (() => {
 
     // deck seco
     if (cfg.deck) {
-      g += rect(px0, py0, (L + 2 * dk) * S, (W + 2 * dk) * S, { f: DECKC, c: "#a8926b", w: 1.5, rx: cfg.shape === "free" || cfg.shape === "oval" ? 24 : 6 });
+      g += rect(px0, py0, (L + 2 * dk) * S, (W + 2 * dk) * S, { f: DECKC, c: "#a8926b", w: 1.5, rx: cfg.shape === "free" || cfg.shape === "oval" || cfg.shape === "circle" ? 24 : 6 });
       g += txt(px0 + dk * S, py0 + 12, `DECK ${DECK_MATERIALS[cfg.deckMat]?.name || ""}`, { fs: 11, c: "#5c4f33", a: "start", w: "700" });
     }
     // coping (banda arena)
-    g += rect(plx - cop * S, ply - cop * S, plW + 2 * cop * S, plH + 2 * cop * S, { f: SAND, c: "#a8926b", w: 1.5, rx: cfg.shape === "free" || cfg.shape === "oval" ? 18 : 4 });
+    g += rect(plx - cop * S, ply - cop * S, plW + 2 * cop * S, plH + 2 * cop * S, { f: SAND, c: "#a8926b", w: 1.5, rx: cfg.shape === "free" || cfg.shape === "oval" || cfg.shape === "circle" ? 18 : 4 });
 
-    // espejo de agua + paredes
-    g += rect(plx, ply, plW, plH, { f: "url(#aguaG)", c: INK, w: 2.5, rx: cfg.shape === "free" ? 14 : 0 });
-    g += poolShape(cfg, plx, ply, L * S, W * S, 0.14 * S).replace("<rect", "<rect stroke-width=\"4\"").replace("<ellipse", "<ellipse stroke-width=\"4\"");
+    // espejo de agua + paredes (en círculo: disco de agua, no rectángulo)
+    g += cfg.shape === "circle"
+      ? `<circle cx="${plx + plW / 2}" cy="${ply + plH / 2}" r="${Math.min(plW, plH) / 2}" fill="url(#aguaG)" stroke="${INK}" stroke-width="2.5"/>`
+      : rect(plx, ply, plW, plH, { f: "url(#aguaG)", c: INK, w: 2.5, rx: cfg.shape === "free" ? 14 : 0 });
+    g += poolShape(cfg, plx, ply, L * S, W * S, 0.14 * S).replace("<rect", "<rect stroke-width=\"4\"").replace("<ellipse", "<ellipse stroke-width=\"4\"").replace("<circle", "<circle stroke-width=\"4\"");
+    if (cfg.shape === "circle") {
+      g += line(plx + 0.3 * S, ply + plH / 2, plx + plW - 0.3 * S, ply + plH / 2, { m: true, c: MUTE, w: 1.2 });
+      g += txt(plx + plW / 2, ply + plH / 2 - 7, `Ø ${fmt(L)} m — tanque circular (corte = rectángulo)`, { c: MUTE, fs: 11 });
+    }
 
     // solarium húmedo
     if (cfg.solarium && geo.solArea) {

@@ -94,8 +94,8 @@ const Freemium = {
 
 /* Fotos reales por tipo (CC descargadas localmente — ver CREDITS-FOTOS.md).
    ?v= para cache-busting: cada release se bump junto con SW. */
-const IMG_V = "?v=4.5";
-window.APP_VERSION = "4.5"; // fuente única de la versión de release (Sentry/medir.js la leen — regla 18)
+const IMG_V = "?v=4.6";
+window.APP_VERSION = "4.6"; // fuente única de la versión de release (Sentry/medir.js la leen — regla 18)
 const PHOTOS = {
   hero: "img/hero.jpg" + IMG_V,
   arena: "img/arena.jpg" + IMG_V,
@@ -210,6 +210,28 @@ const POOL_TYPES = [
       "Terminación premium: paño de vidrio/acrílico reemplazando una pared lateral (combo con el tipo vidrio).",
       "Transporte: el contenedor viaja cargado en camión con grúa; verificar acceso y peso sobre vereda (7-9 t con agua).",
       "Funciona perfecta como pileta ELEVADA: terrace pool, rooftop con vereda de madera alrededor."
+    ]
+  },
+  {
+    id: "australiano",
+    icon: "⭕",
+    name: "Tanque australiano",
+    desc: "Tanque circular de chapa ondulada galvanizada con liner reforzado: el clásico del campo convertido en la pileta redonda de moda. Se arma sobre piso, semi-enterrada, ENTERRADA COMPLETA o elevada sobre estructura — y con deck perimetral hasta parece diseño de revista.",
+    timeLabel: "1-2 semanas (montaje 1-2 días)",
+    costRel: 0.65,
+    structure: "Módulos curvos de chapa ondulada galvanizada atornillados + losa base H-21 + liner PVC armado 0,8-1,0 mm sobre aislación EPE.",
+    finishes: ["pvc", "micro", "venecita"],
+    infinity: false,
+    natural: false,
+    turnoverH: 4,
+    exotic: true,
+    notes: [
+      "Modo de instalación (selector en Geometría): sobre piso · semi-enterrada · enterrada completa · elevada sobre estructura — el modo cambia excavación, relleno, drenaje y estructura del cálculo.",
+      "El agua JAMÁS toca la chapa: liner armado soldable sobre aislación EPE + geotextil. La aislación va SIEMPRE, incluso sobre piso.",
+      "Anti-calor (la pregunta obligada): deck atérmico GRC perimetral, pérgola/malla de sombra sobre el espejo, liner color claro y chapa pintada de poliuretano claro por fuera; cobertor solar + bomba de calor completan.",
+      "Enterrada completa exige: relleno granular perimetral compactado por capas, drenaje con caño perforado + cámpana, ventilación y control de napa — el paso a paso está en la pestaña 6 · Protocolos.",
+      "Elevada (torre): 1 m³ = 1 t — la estructura es cálculo serio, igual que la rooftop; de paso da rebalse por gravedad.",
+      "Diámetros típicos: 3,0-5,5 m (plunge redonda) a 6-8 m (familiar); profundidad 1,0-1,5 m."
     ]
   },
   {
@@ -328,6 +350,15 @@ const BORDERS = {
   rebose:    { name: "Rebose perimetral (espejo a ras)", desc: "El agua llega parejo al filo en TODO el perímetro y cae a canaleta: agua de vidrio siempre (skimming del 100% de la superficie). Requiere estanque compensador + bomba, como el infinito." },
   infinity1: { name: "Borde infinito — un lado", desc: "La pared desaparece del lado de la vista: el agua se funde con el horizonte. Requiere weir perfecto + estanque + bomba de compensación." },
   infinityP: { name: "Borde infinito — perimetral (espejo total)", desc: "TODOS los lados desbordan: la pileta parece flotar. Máximo efecto, máximo equipamiento (canaleta perimetral + estanque grande)." }
+};
+
+/* Modos de instalación del tanque australiano (el modo cambia excavación,
+   relleno, drenaje y estructura en el motor) */
+const AUST_INSTALL = {
+  piso:      { name: "Sobre piso", desc: "Losa superficial de nivelación (10-12 cm) sobre terreno firme. El más rápido: armado en 1-2 días." },
+  semi:      { name: "Semi-enterrada (50%)", desc: "Mitad bajo nivel: excavación moderada + relleno granular perimetral compactado. Ingresás casi a ras y la chapa queda a media altura." },
+  enterrada: { name: "Enterrada completa", desc: "Todo el tanque bajo nivel: relleno granular por capas, drenaje con caño perforado + cámpana y ventilación. Protocolo propio en la pestaña 6 · Protocolos." },
+  elevada:   { name: "Elevada sobre estructura", desc: "Sobre torre o estructura metálica calculada: pileta alta con rebalse por gravedad. 1 m³ = 1 t — estructura seria, como la rooftop." }
 };
 
 /* Coping / cordón perimetral (sobre el borde) */
@@ -469,7 +500,9 @@ const INNOVATIONS = [
   { id: "auto", icon: "📱", name: "Automatización pH/ORP + control por app", desc: "Dosificadores automáticos, sondas y todo el equipo desde el celular: el agua se cuida solo.", price: 1850000 },
   { id: "rgbMusic", icon: "🎶", name: "Luces RGB coreografiadas + audio sumergido", desc: "Escenas de luz sincronizadas con música bajo el agua: la fiesta termina en la pileta.", price: 1550000 },
   { id: "arenaReal", icon: "🏖️", name: "Playa de arena real (fondo de arena en el solarium)", desc: "Capa de arena sílica sobre membrana con borde contenedor: entrás descalizo a un balneario. El look Bali definitivo.", price: 680000 },
-  { id: "aterrmico", icon: "❄️", name: "Piso atérmico GRC alrededor (fabricación propia)", desc: "Nuestras losetas atérmicas en el deck: caminás descalzo al mediodía sin quemarte. Se calcula por m² de deck.", price: 95000, perM2: true }
+  { id: "aterrmico", icon: "❄️", name: "Piso atérmico GRC alrededor (fabricación propia)", desc: "Nuestras losetas atérmicas en el deck: caminás descalzo al mediodía sin quemarte. Se calcula por m² de deck.", price: 95000, perM2: true },
+  { id: "sombra", icon: "⛱️", name: "Pérgola / malla de sombra sobre el espejo", desc: "Sombra parcial: el agua no se cocina al sol, baja la evaporación y el cloro rinde más. El complemento anti-calor del tanque australiano. Se calcula por m² de espejo.", price: 45000, perM2: true, perM2Key: "floorArea", priceKey: "sombraM2" },
+  { id: "chapaClara", icon: "🎨", name: "Chapa pintada color claro (tanque australiano)", desc: "Pintura poliuretano blanca/crema sobre la chapa del tanque australiano: rebota el sol, la chapa no achicharra ni transmite ese calor al liner. Se calcula por m² de chapa.", price: 28000, perM2: true, perM2Key: "chapaM2", priceKey: "pinturaChapa", tipos: ["australiano"] }
 ];
 
 /* ------------------------------------------------------------
@@ -735,7 +768,15 @@ const DEFAULT_PRICES = {
   innSolarHeat:{ name: "Innovación: calefacción solar híbrida", unit: "u", price: 1200000 },
   innAuto:    { name: "Innovación: automatización pH/ORP + app", unit: "u", price: 1850000 },
   innRgbMusic:{ name: "Innovación: luces RGB + audio sumergido", unit: "u", price: 1550000 },
-  innArenaReal:{ name: "Innovación: playa de arena real", unit: "u", price: 680000 }
+  innArenaReal:{ name: "Innovación: playa de arena real", unit: "u", price: 680000 },
+  chapaAust:  { name: "Módulo curvo chapa ondulada galvanizada (m² colocado)", unit: "m²", price: 55000, note: "Kit por anillos con bulonería — módulo típico 3,40 × 1,08 m" },
+  linerPVC:   { name: "Liner PVC armado 0,8 mm soldable (m² colocado)", unit: "m²", price: 32000, note: "Soldado en obra sobre aislación" },
+  aislEPE:    { name: "Aislación EPE + geotextil entre chapa y liner (m²)", unit: "m²", price: 12000, note: "Obligatoria: el agua no toca jamás la chapa" },
+  perfilAust: { name: "Perfiles superior/inferior + bulonería galvanizada (ml)", unit: "ml", price: 35000 },
+  relleno:    { name: "Relleno granular perimetral compactado (m³)", unit: "m³", price: 22000, note: "Por capas — sin terrones junto a la chapa" },
+  drenPerf:   { name: "Drenaje: caño perforado + gravilla + cámpana (ml)", unit: "ml", price: 25000, note: "Obligatorio en enterrada completa" },
+  sombraM2:   { name: "Pérgola / malla de sombra sobre espejo (m²)", unit: "m²", price: 45000 },
+  pinturaChapa:{ name: "Pintura poliuretano clara sobre chapa (m²)", unit: "m²", price: 28000, note: "Anti-calor exterior" }
 };
 
 /* ------------------------------------------------------------
@@ -797,7 +838,8 @@ const PHASE_DURATIONS = {
   suspendida:   { pre: 1.5, struct: 4, water: 1.5, install: 1, startup: 0.5 },
   plunge:       { pre: 0.5, struct: 0.5, water: 0.5, install: 0.5, startup: 0.5 },
   endless:      { pre: 0.5, struct: 1.5, water: 1, install: 0.5, startup: 0.5 },
-  spa:          { pre: 0.5, struct: 1.5, water: 1, install: 1, startup: 0.5 }
+  spa:          { pre: 0.5, struct: 1.5, water: 1, install: 1, startup: 0.5 },
+  australiano:  { pre: 1, struct: 1, water: 1, install: 0.5, startup: 0.5 }
 };
 
 /* Plan de pagos por hitos (editable) */

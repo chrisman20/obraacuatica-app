@@ -68,7 +68,7 @@ const UI = (() => {
   /* ---------- tira horizontal de tipos (compacta: todo en una línea, sin scrollear) ---------- */
   const SHORT_NAMES = {
     arena: "Arena/Bali", tradicional: "Tradicional", prefabricada: "Prefabricada",
-    natural: "Natural", contenedor: "Contenedor", vidrio: "Vidrio",
+    natural: "Natural", contenedor: "Contenedor", australiano: "Australiano", vidrio: "Vidrio",
     suspendida: "Rooftop", plunge: "Plunge", endless: "Contracorriente", spa: "Spa"
   };
 
@@ -109,6 +109,7 @@ const UI = (() => {
     renderTypeStrip($("typeCards"), selected, typeId => {
       applyTypePreset(typeId);
       syncFinishOptions();
+      syncTypeUI();
       recalc();
     });
   }
@@ -135,6 +136,7 @@ const UI = (() => {
   /* presets de geometría por tipo (contenedor/plunge/endless/spa vienen con formato propio) */
   const TYPE_PRESETS = {
     contenedor: { shape: "rect", L: 6.1, W: 2.44, dMin: 1.1, dMax: 1.3, solarium: false },
+    australiano: { shape: "circle", L: 5, W: 5, dMin: 1.2, dMax: 1.2, solarium: false },
     plunge:     { shape: "rect", L: 2.5, W: 2.0, dMin: 1.0, dMax: 1.2, solarium: false },
     endless:    { shape: "rect", L: 4.0, W: 2.2, dMin: 1.3, dMax: 1.3, solarium: false },
     spa:        { shape: "rect", L: 2.2, W: 2.2, dMin: 0.85, dMax: 0.95, solarium: false }
@@ -176,6 +178,12 @@ const UI = (() => {
       sel.innerHTML = opts.map(k => `<option value="${k}">${FILTER_SYSTEMS[k].name}</option>`).join("");
       if (opts.includes(cur)) sel.value = cur;
     }
+  }
+
+  /* campos visibles solo para un tipo: el modo de instalación vive SOLO con el australiano */
+  function syncTypeUI() {
+    const aust = $("austBox");
+    if (aust) aust.classList.toggle("hidden", currentType().id !== "australiano");
   }
 
   /* ---------- render pestaña resultados ---------- */
@@ -285,6 +293,8 @@ const UI = (() => {
       <div class="row"><span>Epoxi interior 2 manos</span><b>${E.fmt(mat.epoxiM2)} m²</b></div>` : ""}
       ${cfg.type === "vidrio" ? `<div class="row"><span>Paño de vidrio/acrílico lateral</span><b>${E.fmt(mat.glassM2)} m² + marcos de apoyo</b></div>` : ""}
       ${cfg.type === "suspendida" ? `<div class="row"><span>Estructura de apoyo (acero)</span><b>${E.fmt(mat.estructuraM2)} m² de espejo × 1,5 t/m² de carga</b></div>` : ""}
+      ${cfg.type === "australiano" ? `<div class="row"><span>Tanque chapa galv. — ${AUST_INSTALL[cfg.instal]?.name || "sobre piso"}</span><b>${mat.chapaModulos} módulos curvos · ${E.fmt(mat.linerM2)} m² de liner + aislación</b></div>` : ""}
+      ${cfg.type === "australiano" && mat.estructuraM2 ? `<div class="row"><span>Torre / estructura elevada</span><b>${E.fmt(mat.estructuraM2)} m² de espejo — calculada (1 m³ de agua = 1 t + bañistas + viento)</b></div>` : ""}
       ${cfg.type === "endless" ? `<div class="row"><span>Equipo contra corriente</span><b>${hyd.ccFlow}</b></div>` : ""}
       ${cfg.type === "spa" ? `<div class="row"><span>Kit hidromasaje</span><b>bomba jets + blower + boquillas</b></div>` : ""}
       <div class="row"><span>Detalles marcados</span><b>${[hyd.lights ? `${hyd.lights} luces LED` : null, cfg.ladder ? "escalera inox" : null, hyd.heatKW ? `bomba calor ${hyd.heatKW} kW` : null, cfg.cover ? "cobertor térmico" : null, cfg.shower ? "ducha" : null, cfg.robot ? "robot" : null].filter(Boolean).join(" · ") || "ninguno"}</b></div>
@@ -308,11 +318,14 @@ const UI = (() => {
     // 🛡️ verificación de flotación: pileta VACÍA con napa a nivel
     // (el riesgo real del litoral: el agua del terreno empuja la cuba vacía hacia arriba)
     const flotBox = $("flotBox");    if (flotBox) {
-      const enterrada = !["suspendida", "contenedor"].includes(cfg.type);
+      const enterrada = cfg.type === "australiano"
+        ? ["semi", "enterrada"].includes(cfg.instal)                 // el australiano solo juega con la napa si baja al suelo
+        : !["suspendida", "contenedor"].includes(cfg.type);
       if (enterrada && STATE.mat) {
         const m3 = STATE.mat.hormigonM3 || 0;
         const grc = STATE.mat.grcM2 || 0;
-        const peso = m3 * 2.4 + grc * 0.031 * 2.1;                 // t: hormigón + GRC
+        const chapa = (STATE.mat.chapaKg || 0) / 1000;               // t: chapa galvanizada
+        const peso = m3 * 2.4 + grc * 0.031 * 2.1 + chapa;           // t: hormigón + GRC + chapa
         const empuje = geo.volume * 1.0;                            // t: napa a nivel del terreno
         const ratio = peso > 0 ? empuje / peso : 9;
         let nivel, txt;
@@ -755,7 +768,7 @@ SALA DE MÁQUINAS (bajo nivel de agua, a menos de 6 m)
   /* ---------- chips de innovaciones ---------- */
   function renderInnovationChips() {
     const box = $("innChips");
-    box.innerHTML = INNOVATIONS.map(i => `
+    box.innerHTML = INNOVATIONS.filter(i => !i.tipos || i.tipos.includes(currentType().id)).map(i => `
       <button class="chip" type="button" data-id="${i.id}" title="${i.desc}">
         <span class="ch-ic">${i.icon}</span>
         <span class="ch-tx">${i.name}${i.perM2 ? " · $/m²" : ""}</span>
@@ -787,7 +800,7 @@ SALA DE MÁQUINAS (bajo nivel de agua, a menos de 6 m)
 
   /* ---------- proyectos guardados (por cliente) ---------- */
   const PJ_KEY = "piletalab_projects";
-  const CFG_FIELDS = ["fShape", "fLen", "fWidth", "fDepthMin", "fDepthMax", "fSolarium", "fSolW", "fUse",
+  const CFG_FIELDS = ["fShape", "fLen", "fWidth", "fDepthMin", "fDepthMax", "fSolarium", "fSolW", "fInstal", "fUse",
     "fBorderType", "fTerrain", "fCopingType", "fFinish", "fWaste", "fBoxM2",
     "fFilter", "fSanitizer", "fDeck", "fDeckW", "fDeckMat",
     "fLights", "fLadder", "fHeat", "fCover", "fShower", "fRobot"];
@@ -895,6 +908,7 @@ SALA DE MÁQUINAS (bajo nivel de agua, a menos de 6 m)
       c.classList.toggle("on", pj.snap.innov.includes(c.dataset.id)));
     $("pjName").value = pj.name;
     syncFinishOptions();
+    syncTypeUI();
     recalc();
     $("pjMsg").textContent = `📂 "${pj.name}" cargado.`;
     document.getElementById("tab-config").scrollIntoView({ behavior: "smooth" });
@@ -1632,6 +1646,7 @@ SALA DE MÁQUINAS (bajo nivel de agua, a menos de 6 m)
     initTabs();
     renderTypeCards("arena");
     syncFinishOptions();
+    syncTypeUI();
     syncFilterOptions();
     renderInnovationChips();
 
@@ -1656,7 +1671,7 @@ SALA DE MÁQUINAS (bajo nivel de agua, a menos de 6 m)
       img.replaceWith(fb.firstChild);
     }, true);
 
-    const ids = ["fShape", "fLen", "fWidth", "fDepthMin", "fDepthMax", "fSolarium", "fSolW", "fUse",
+    const ids = ["fShape", "fLen", "fWidth", "fDepthMin", "fDepthMax", "fSolarium", "fSolW", "fInstal", "fUse",
       "fBorderType", "fTerrain", "fCopingType", "fFinish", "fWaste", "fBoxM2",
       "fFilter", "fSanitizer", "bAdj", "bCont", "bMargin", "bIva", "bIvaRegime", "bClientMode",
       "fDeck", "fDeckW", "fDeckMat",

@@ -98,6 +98,22 @@ Veredicto rápido: si manda el ${a.costRel <= b.costRel ? "plazo/costo" : "impac
       return "Decime qué querés comparar y te armo la tabla: podés comparar **sistemas** (arena vs contenedor, tradicional vs prefabricada, natural vs tradicional…), **filtros** (arena vs vidrio vs cartucho) o **desinfección** (cloro vs sal vs ozono).";
     }
 
+    /* --- tanque australiano / chapa / enterrada --- */
+    if (has(q, "australiano", "tanque", "chapa", "enterrada", "redonda")) {
+      const modo = (typeof AUST_INSTALL !== "undefined" && AUST_INSTALL[cfg.instal]) ? AUST_INSTALL[cfg.instal] : null;
+      const modulos = (mat && mat.chapaModulos) ? mat.chapaModulos : null;
+      const liner = (mat && mat.linerM2) ? fmt(mat.linerM2) + " m² de liner" : "";
+      return "⭕ **Tanque australiano** — tanque circular de chapa ondulada galvanizada + liner armado. Es el tipo 11 del configurador: elegilo en la tira de tipos y el modo de instalación se setea en Geometría." +
+        (modulos ? " Con tu config actual salen " + modulos + " módulos de chapa y " + liner + "." : "") +
+        "\n\n**Los 4 estilos:**\n" +
+        "• Sobre piso — losa superficial de nivelación, armado en 1-2 días. El más rápido.\n" +
+        "• Semi-enterrada (50%) — excavación media + cuna granular perimetral: ingresás casi a ras.\n" +
+        "• Enterrada completa — relleno granular compactado por capas junto al llenado, drenaje con caño perforado + cámpana y ventilación. Paso a paso en Protocolos (pestaña 6). Ojo: vacío con napa alta FLOTA — el aviso de flotación del resultado lo calcula solo.\n" +
+        "• Elevada sobre estructura — torre calculada (1 m³ = 1 t), pileta alta con rebalse por gravedad.\n\n" +
+        "**Anti-calor (lo que más preguntan):** el agua JAMÁS toca la chapa — aislación EPE + geotextil SIEMPRE. Completá con deck atérmico GRC perimetral, pérgola/malla de sombra sobre el espejo, liner color claro y chapa pintada de poliuretano claro por fuera + cobertor solar cuando no se usa." +
+        (modo ? " Tu modo elegido: **" + modo.name + "** — " + modo.desc : "");
+    }
+
     /* --- filtración / equipo --- */
     if (has(q, "filtración", "filtracion", "filtro", "bomba", "equipo necesito", "qué equipo", "que equipo")) {
       if (!hyd) return "Configurá una pileta primero y te doy el equipo exacto para tu volumen.";
@@ -160,7 +176,7 @@ ${bClient && bClient.checked ? "Ojo: tenés el modo cliente activo — desactiva
     /* --- borde infinito --- */
     if (has(q, "borde infinito", "infinito", "desbordante", "rebalse", "weir")) {
       return geo && cfg.infinity
-        ? `Sobre TU borde infinito ∞: weir de ${fmt(geo.weirLen)} m, rebalse de ${fmt(hyd.infFlow)} m³/h con bomba de ${hyd.infPumpHP} HP y estanque compensador de ${fmt(hyd.basinVol)} m³ (${hyd.basinDim}). Lo que no se negocia: arista nivelada a ±3 mm (regla + láser), flotante de nivel en el estanque (sin eso, una semana de viento funde la bomba) y reposición automática. El protocolo completo está en la pestaña 5 → "Borde infinito".`
+        ? `Sobre TU borde infinito ∞: weir de ${fmt(geo.weirLen)} m, rebalse de ${fmt(hyd.infFlow)} m³/h con bomba de ${hyd.infPumpHP} HP y estanque compensador de ${fmt(hyd.basinVol)} m³ (${hyd.basinDim}). Lo que no se negocia: arista nivelada a ±3 mm (regla + láser), flotante de nivel en el estanque (sin eso, una semana de viento funde la bomba) y reposición automática. El protocolo completo está en la pestaña 6 → "Borde infinito".`
         : `El borde infinito en 4 líneas ∞: (1) es NIVEL — toda la magia es una arista perfectamente horizontal; (2) necesita estanque compensador del 5-10% del volumen; (3) doble bomba (filtración + compensación); (4) en terreno plano hay que fabricar el desnivel — encarece. Cambiá el tipo de borde en la pestaña 1 y te lo calculo completo.`;
     }
 
@@ -178,7 +194,7 @@ La regla de oro: medir pH y cloro SIEMPRE juntos y a la misma hora. El 90% de lo
 
     /* --- invernada --- */
     if (has(q, "inviern", "invernada", "frío", "frio", "helada")) {
-      return `Invernada ❄️: nivel 10 cm bajo skimmers, purgar TODO el circuito por las canillas de baja, bomba bajo techo, lona o malla tensada + algicida de invierno mensual. Y la regla de oro: **NUNCA vaciar la pileta del todo en suelo arcilloso** — la presión del terreno hinchado levanta el fondo ("popping the pool", el error más caro del rubro). Todo el protocolo por sistema está en la pestaña 5 → fase Invernada.`;
+      return `Invernada ❄️: nivel 10 cm bajo skimmers, purgar TODO el circuito por las canillas de baja, bomba bajo techo, lona o malla tensada + algicida de invierno mensual. Y la regla de oro: **NUNCA vaciar la pileta del todo en suelo arcilloso** — la presión del terreno hinchado levanta el fondo ("popping the pool", el error más caro del rubro). Todo el protocolo por sistema está en la pestaña 6 → fase Invernada.`;
     }
 
     /* --- calefacción --- */
@@ -221,7 +237,7 @@ ${cfg ? `Para tu caso (${cfg.tdef.name}${cfg.type === "spa" ? " — spa: ozono a
     /* --- protocolos --- */
     if (has(q, "protocolo", "cómo se construye", "como se construye", "pasos", "hormigón", "hormigon")) {
       const p = PROTOCOLS[cfg?.type || "arena"];
-      return `Protocolo de ${cfg?.tdef.name || "arena"} 📋 — 5 fases (pestaña 5 con cada paso y sus controles CN):
+      return `Protocolo de ${cfg?.tdef.name || "arena"} 📋 — 5 fases (pestaña 6 con cada paso y sus controles CN):
 1. **Pre-obra:** ${p.pre[0].t.split(":")[0]}…
 2. **Estructura:** platea H-21 + paredes ${cfg?.type === "contenedor" ? "reforzadas con UPN (¡presión hidrostática, no apilamiento!)" : "de hormigón con media caña en encuentros"}
 3. **Impermeabilización:** 2 manos cruzadas + PRUEBA DE LLENADO 72 h antes de revestir (el control que separa obra seria de reclamo)

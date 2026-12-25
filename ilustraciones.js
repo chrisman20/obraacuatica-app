@@ -314,6 +314,38 @@ const Ilustracion = (() => {
         <path d="M0,-12 L0,12 M-10,-6 L10,6 M-10,6 L10,-6"/><path d="M0,-12 l-3,3 M0,-12 l3,3 M0,12 l-3,-3 M0,12 l3,-3"/></g>`;
       b += groundHatch(76, GY, 200) + plant(280, GY, 1.15);
       return frame(b);
+    },
+
+    /* TANQUE AUSTRALIANO: sección circular — chapa ondulada + liner + deck + pérgola */
+    australiano() {
+      let b = sun(264, 40, 12) + cloud(58, 38, 0.9);
+      // terreno
+      b += groundHatch(30, GY, 260);
+      // losa base
+      b += r(110, GY - 6, 100, 6, { f: "#c9c2b4" });
+      // chapa ondulada (sección): dos paredes con zigzag
+      const zigzag = (x, y0, y1) => {
+        let d = "M" + x + "," + y0, xx = x;
+        for (let y = y0; y < y1; y += 6) { xx = (xx === x) ? x + 5 : x; d += " L" + xx + "," + Math.min(y + 6, y1); }
+        return d;
+      };
+      b += pth(zigzag(110, 66, GY - 6), { w: 2.4 }) + pth(zigzag(210, 66, GY - 6), { w: 2.4 });
+      // agua interior + olas
+      b += `<rect x="113" y="72" width="94" height="${GY - 78}" fill="url(#agua)"/>`;
+      b += waves(124, 82, 72, 2);
+      // liner interior destacado (el agua jamás toca la chapa)
+      b += pth("M113,72 L113," + (GY - 6) + " L207," + (GY - 6) + " L207,72", { w: 2.2, c: AQUA_D });
+      // perfil de coronamiento
+      b += r(104, 62, 112, 5, { f: "#e0d6c2" });
+      // deck perimetral
+      b += r(216, GY - 10, 46, 10, { f: "#d9b98c" });
+      b += ln(216, GY - 10, 262, GY - 10, { w: 1.6 });
+      // pérgola / malla de sombra
+      b += ln(230, GY - 10, 230, 46, { w: 2.4 }) + ln(262, GY - 10, 262, 46, { w: 2.4 });
+      b += pth("M226,52 L266,48", { w: 2.2, c: "#e8b64c" }) + pth("M226,58 L266,54", { w: 2.2, c: "#e8b64c" });
+      // persona nadando + planta
+      b += person(150, 90, "#e2604a") + plant(40, GY, 1);
+      return frame(b);
     }
   };
 
