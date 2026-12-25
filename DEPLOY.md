@@ -9,11 +9,27 @@ La app es **100% estática en el navegador** (HTML + JS + CSS + fotos, sin build
 3. Deploy. Te da una URL `obracuatica-xxx.pages.dev` que YA funciona.
 4. En tu dominio: Custom domains → Add → `pileta.tudominio.com` → listo (HTTPS automático).
 
-Por consola (wrangler), si preferís:
+Por consola (wrangler), siempre con **staging por lista blanca** (⚠️ verificado 25/12/2026: wrangler 3.114 **NO respeta** `.assetsignore` en `pages deploy .` — ese día publicó PEDIDOS/DECISIONES/tests por error; el staging es la única garantía):
+
+```bash
+rm -rf /d/Tmp/obracuatica-deploy && mkdir -p /d/Tmp/obracuatica-deploy
+git archive HEAD --format=tar -- . ':(exclude)*.md' ':(exclude)tests' ':(exclude)tools' \
+  ':(exclude)*.zip' ':(exclude)_deploys*' ':(exclude).gitignore' ':(exclude).assetsignore' \
+  | tar -x -C /d/Tmp/obracuatica-deploy
+find /d/Tmp/obracuatica-deploy -type f | grep -Ei '\.(md|zip|mjs)$'   # debe imprimir CERO líneas
+cd /d/Tmp/obracuatica-deploy && npx wrangler@3 pages deploy . --project-name obracuatica --branch main
 ```
-npx wrangler pages deploy . --project-name obracuatica
+
+(la carpeta `functions/` viaja con el staging y se detecta sola: publica /api/health y el webhook de cobro — sin secrets de MP responden 503 SIMULADO_INACTIVO, proveedor inactivo por diseño)
+
+**Higiene post-deploy (regla 31):** los deployments viejos que quedaron con docs internos se borran con wrangler@4 (el @3 no tiene `deployment delete`; requiere Node 22 — hay portable en `D:/Instaladores/node-v22.20.0-win-x64-portable/node-v22.20.0-win-x64`):
+
+```bash
+npx wrangler@4 pages deployment list --project-name obracuatica
+npx wrangler@4 pages deployment delete <id> --project-name obracuatica --force
 ```
-(con `.assetsignore` activo: no sube docs internos, tests ni zips; la carpeta `functions/` se detecta sola y publica /api/health y el webhook de cobro — sin secrets de MP responden 503 SIMULADO_INACTIVO, proveedor inactivo por diseño)
+
+**Verificación en vivo después de subir:** HTML con `?v=4.6` (16 refs) · `/api/health` con `"version":"4.6"` (sale de data.js) · `PEDIDOS.md` y `tests/` responden el fallback SPA (index.html, NO el documento) · assets clave 200. El borde puede servir la publicación anterior los primeros minutos (re-curl con cache-buster).
 
 ## Opción B — Netlify
 1. https://app.netlify.com/drop → arrastrá la carpeta → URL live en 10 segundos.

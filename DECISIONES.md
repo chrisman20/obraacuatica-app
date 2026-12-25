@@ -236,3 +236,19 @@ primer corrido del smoke falló en un patrón de comillas (`'salida_'` vs
 `"salida_"`) que un grep manual habría dado por bueno; y la mordida con key
 sembrada prueba que el modo vivo no nace muerto (el auto-arranque de la ola P1
 ya nos había enseñado eso).
+
+## OLA TANQUE AUSTRALIANO v4.6.0 — decisiones de cierre (25/12/2026)
+
+DECISIÓN (7): **deploy por staging de lista blanca SIEMPRE** — verificado en
+producción que wrangler 3.114 ignora `.assetsignore` y ese día publicó
+PEDIDOS/DECISIONES/CORAZON/README/tests en el deployment c2f5e68b. FIX:
+staging armado con `git archive` + exclusiones (receta exacta en DEPLOY.md),
+0 líneas md/zip/mjs verificadas antes de subir, deployments con fuga borrados
+con wrangler@4 sobre Node 22 portable (`--force`), y verificación en vivo con
+docs en SPA fallback. TEST: prod sirviendo v4.6 (health `version":"4.6"`
+desde data.js — regla 18, la versión hardcodeada "4.1.0" del health era otra
+incoherencia del mismo hallazgo) + check permanente en smoke-seguridad
+(health sin versión hardcodeada). El dominio obraacuatica.com quedó en
+bandeja del dueño: el cambio de DNS (A @ → CNAME obracuatica.pages.dev) pide
+un permiso que el token no tiene; el dominio ya está agregado al proyecto
+Pages (pending).

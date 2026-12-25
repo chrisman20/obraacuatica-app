@@ -1,4 +1,5 @@
 .mimosa/
+.wrangler/
 *.log
 data/
 .env
