@@ -156,5 +156,5 @@ const Dialogos = (() => {
     });
   }
 
-  return { toast, confirmar, pedir, info, cerrarModal, escHtml };
+  return { toast, confirmar, pedir, info, cerrarModal, escHtml, overlay };
 })();

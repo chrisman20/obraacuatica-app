@@ -2260,3 +2260,108 @@ kbd {
 }
 .btn-auxilio:hover { filter: brightness(1.08); }
 .btn-auxilio[hidden] { display: none !important; }
+
+/* ════════════════════════════════════════════════════════════════════
+   v4.8 COMODIDAD DE USO (patrones Compass/Fieldwire)
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── barra de config con precio vivo: sticky bottom, siempre visible ── */
+.config-bar {
+  position: sticky; bottom: 10px; z-index: 40;
+  grid-column: 1 / -1;
+  display: flex; gap: 0.8rem; align-items: center; justify-content: space-between;
+  padding: 0.7rem 0.9rem; border-radius: 14px;
+  background: rgba(10, 34, 44, 0.92);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(79, 216, 236, 0.25);
+  box-shadow: 0 10px 30px rgba(2, 12, 20, 0.45);
+}
+.cb-price {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-width: 0; flex: 1;
+  background: none; border: 0; cursor: pointer;
+  color: var(--txt); text-align: left; padding: 2px 4px; border-radius: 10px;
+}
+.cb-price:hover { background: rgba(79, 216, 236, 0.08); }
+.cb-price b { font-size: 1.25rem; color: var(--aqua-bright); font-variant-numeric: tabular-nums; }
+.cb-price small { font-size: 0.7rem; color: var(--muted); }
+
+/* ── botón de lanzamiento del wizard ── */
+.wiz-launch {
+  display: block; width: 100%; max-width: 460px;
+  margin: 0 auto 0.9rem; padding: 0.9rem 1.2rem;
+  font-size: 1.02rem; border-radius: 14px;
+}
+
+/* ── wizard: una pregunta por pantalla ── */
+.wiz-dots { display: flex; gap: 7px; justify-content: center; margin: 0.2rem 0 0.4rem; }
+.wiz-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(132, 169, 187, 0.3); transition: background 0.2s; }
+.wiz-dot.done { background: var(--ok); }
+.wiz-dot.now { background: var(--aqua-bright); box-shadow: 0 0 0 3px rgba(79, 216, 236, 0.22); }
+.wiz-count { text-align: center; font-size: 0.7rem; color: var(--muted); margin-bottom: 0.5rem; }
+.wiz-q { text-align: center; font-size: 1.15rem; color: var(--txt); margin: 0.4rem 0 0.9rem; }
+.wiz-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.7rem; }
+.wiz-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 0.85rem 0.6rem; border-radius: 14px; cursor: pointer;
+  background: rgba(132, 169, 187, 0.07);
+  border: 2px solid rgba(132, 169, 187, 0.22);
+  color: var(--txt); text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+.wiz-opt:hover { border-color: var(--aqua-line); background: rgba(31, 182, 205, 0.1); }
+.wiz-opt.sel { border-color: var(--aqua-bright); background: rgba(31, 182, 205, 0.16); }
+.wiz-opt.sel b { color: var(--aqua-bright); }
+.wiz-opt img { width: 100%; height: 92px; object-fit: cover; border-radius: 9px; }
+.wiz-opt .wiz-ic { font-size: 1.9rem; line-height: 1; }
+.wiz-opt b { font-size: 0.88rem; line-height: 1.3; }
+.wiz-opt small { font-size: 0.7rem; color: var(--muted); line-height: 1.35; }
+.wiz-presets { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.wiz-resumen { display: flex; flex-direction: column; gap: 0.45rem; margin: 0.4rem 0 0.6rem; }
+.wiz-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0.7rem; border-radius: 10px; background: rgba(132, 169, 187, 0.08); font-size: 0.9rem; }
+.wiz-row span { color: var(--muted); }
+.wiz-precio { color: var(--aqua-bright); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+
+/* ── modo pro: detalles plegables ── */
+details.modo-pro {
+  margin-top: 0.7rem; padding: 0.55rem 0.8rem;
+  border: 1px dashed rgba(132, 169, 187, 0.35); border-radius: 12px;
+}
+details.modo-pro summary {
+  cursor: pointer; font-size: 0.82rem; color: var(--muted);
+  font-weight: 600; user-select: none;
+}
+details.modo-pro summary:hover { color: var(--aqua-bright); }
+details.modo-pro[open] summary { color: var(--aqua-bright); margin-bottom: 0.6rem; }
+
+/* ── checklist táctil: filas de 56px, tildón grande, foto por paso ── */
+.obra-list li.ob-row {
+  display: flex; align-items: center; gap: 0.55rem;
+  min-height: 56px; padding: 0.55rem 0.7rem;
+}
+.obra-list li.ob-row .ob-check input[type="checkbox"] { width: 24px; height: 24px; margin-top: 0; }
+.ob-meta { display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
+.ob-foto-btn {
+  background: none; border: 1px solid rgba(132, 169, 187, 0.3); border-radius: 9px;
+  font-size: 1.05rem; line-height: 1; cursor: pointer;
+  padding: 7px 9px; color: var(--txt);
+}
+.ob-foto-btn:hover { border-color: var(--aqua-bright); background: rgba(31, 182, 205, 0.12); }
+.ob-thumb {
+  width: 44px; height: 44px; object-fit: cover; border-radius: 9px;
+  cursor: zoom-in; border: 1px solid rgba(79, 216, 236, 0.4);
+}
+.ob-foto-full { max-width: 100%; max-height: 70vh; border-radius: 12px; display: block; margin: 0 auto; }
+
+@media (max-width: 640px) {
+  .config-bar { flex-direction: column; gap: 0.5rem; }
+  .cb-price, .config-bar .btn { width: 100%; }
+  .cb-price { align-items: center; text-align: center; }
+  .wiz-cards, .wiz-presets { grid-template-columns: repeat(2, 1fr); }
+  .wiz-opt img { height: 74px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wiz-dot, .wiz-opt { transition: none; }
+  .config-bar { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

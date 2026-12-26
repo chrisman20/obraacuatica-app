@@ -50,7 +50,46 @@ const Obra = (() => {
   }
 
   function save(cfg, st) {
-    localStorage.setItem(projectKey(cfg), JSON.stringify(st));
+    try {
+      localStorage.setItem(projectKey(cfg), JSON.stringify(st));
+    } catch (e) {
+      // con fotos por paso la cuota del navegador puede llenarse — se avisa,
+      // nunca se traga en silencio (el avance queda en memoria hasta recargar)
+      if (typeof Dialogos !== "undefined") Dialogos.toast("⚠ El navegador se quedó sin espacio: borrá fotos (📷) de pasos viejos e intentá de nuevo", "error");
+    }
+  }
+
+  /* ---------- foto por paso (v4.8 COMODIDAD, patrón Fieldwire):
+     se comprime a canvas (máx 800px, JPEG q0.6 ≈ 40-80KB) para no
+     reventar la cuota de localStorage ---------- */
+  /* whitelist de fotos (hallazgo MAYOR del auditor externo, ola v4.8): el campo
+     photo vive en localStorage y Auth.importAll escribe strings arbitrarios
+     desde un backup importado — solo se renderiza un dataURL de imagen que
+     produjo comprimirFoto; cualquier otra cosa se ignora. */
+  const FOTO_OK = /^data:image\/(png|jpe?g|webp);base64,/;
+  const fotoSegura = f => (typeof f === "string" && FOTO_OK.test(f)) ? f : null;
+
+  function comprimirFoto(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        try {
+          const maxPx = 800;
+          const scale = Math.min(1, maxPx / Math.max(img.naturalWidth, img.naturalHeight));
+          const cv = document.createElement("canvas");
+          cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          URL.revokeObjectURL(url);
+          const out = cv.toDataURL("image/jpeg", 0.6);
+          if (out.length > 150000) return reject(new Error("la foto quedó muy grande — probá de nuevo"));
+          resolve(out);
+        } catch (err) { URL.revokeObjectURL(url); reject(err); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("no se pudo leer la imagen")); };
+      img.src = url;
+    });
   }
 
   /* ---------- progreso ---------- */
@@ -156,17 +195,20 @@ const Obra = (() => {
           </div>`;
         }).join("")}
       </div>
-      <p class="hint">Duraciones por fase (semanas, editables — defaults del sistema ${cfg.tdef.name}):</p>
-      <div class="form-row">
-        ${TRACK_PHASES.map(ph => `<label>${PHASE_LABELS[ph]}
-          <input type="number" step="0.5" min="0.5" max="20" value="${st.durations?.[ph] ?? PHASE_DURATIONS[cfg.type]?.[ph] ?? 1}" data-dur="${ph}"></label>`).join("")}
-      </div>
+      <details class="modo-pro">
+        <summary>⚙ Duraciones por fase (semanas — defaults del sistema ${cfg.tdef.name})</summary>
+        <div class="form-row">
+          ${TRACK_PHASES.map(ph => `<label>${PHASE_LABELS[ph]}
+            <input type="number" step="0.5" min="0.5" max="20" value="${st.durations?.[ph] ?? PHASE_DURATIONS[cfg.type]?.[ph] ?? 1}" data-dur="${ph}"></label>`).join("")}
+        </div>
+      </details>
     </div>`;
 
-    /* --- checklist por fase --- */
+    /* --- checklist por fase — táctil (v4.8): filas de 56px, tildón,
+       y foto opcional por paso como evidencia de obra --- */
     html += `<div class="card">
       <h2>Seguimiento paso a paso</h2>
-      <p class="hint">Tildá cada control al completarlo: queda la fecha y alimenta el avance. Los <b>CN</b> son los controles de calidad del protocolo — no se saltea ninguno sin tilde.</p>
+      <p class="hint">Tildá cada control al completarlo: queda la fecha y alimenta el avance. Con <b>📷</b> dejás la foto del paso hecho — va con el proyecto. Los <b>CN</b> son los controles de calidad del protocolo — no se saltea ninguno sin tilde.</p>
       ${TRACK_PHASES.map(ph => {
         const steps = PROTOCOLS[cfg.type]?.[ph] || [];
         if (!steps.length) return "";
@@ -174,12 +216,16 @@ const Obra = (() => {
         <ul class="obra-list">${steps.map((s, i) => {
           const k = `${ph}:${i}`;
           const c = st.checks[k];
-          return `<li class="${c?.done ? "done" : ""}">
+          return `<li class="ob-row ${c?.done ? "done" : ""}">
             <label class="ob-check">
               <input type="checkbox" data-k="${k}" ${c?.done ? "checked" : ""}>
               <span class="ob-step">${s.t}${s.cn ? `<span class="cn">⚠ ${s.cn.replace(/^CN:?\s*/, "")}</span>` : ""}</span>
             </label>
-            <span class="ob-date">${c?.done && c.date ? "✔ " + c.date : ""}</span>
+            <span class="ob-meta">
+              ${fotoSegura(c?.photo) ? `<img class="ob-thumb" data-ver="${k}" src="${c.photo}" alt="Foto del paso ${i + 1} de ${PHASE_LABELS[ph]}" loading="lazy">` : ""}
+              <button class="ob-foto-btn" data-foto="${k}" type="button" title="Foto de este paso${c?.photo ? " (reemplazar)" : ""}" aria-label="Foto del paso">📷</button>
+              <span class="ob-date">${c?.done && c.date ? "✔ " + c.date : ""}</span>
+            </span>
           </li>`;
         }).join("")}</ul>`;
       }).join("")}
@@ -371,11 +417,46 @@ ${plan.infProduction?.entregaFinal ? `<div class="alerta">📌 <b>Entrega propia
     document.querySelectorAll(".ob-check input[data-k]").forEach(chk => {
       chk.addEventListener("change", () => {
         const k = chk.dataset.k;
-        if (chk.checked) st.checks[k] = { done: true, date: new Date().toLocaleDateString("es-AR") };
+        // la foto del paso SOBREVIVE tildar/des tildar (v4.8)
+        const photo = st.checks[k]?.photo;
+        if (chk.checked) st.checks[k] = { ...(st.checks[k] || {}), done: true, date: new Date().toLocaleDateString("es-AR") };
+        else if (photo) st.checks[k] = { photo };
         else delete st.checks[k];
         save(cfg, st); render(STATE);
       });
     });
+
+    // 📷 foto por paso (v4.8): un solo input file reutilizado + compresión canvas
+    document.querySelectorAll("[data-foto]").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.foto;
+      let inp = $("obFotoInput");
+      if (!inp) {
+        inp = document.createElement("input");
+        inp.type = "file"; inp.accept = "image/*"; inp.capture = "environment";
+        inp.id = "obFotoInput"; inp.style.display = "none";
+        document.body.appendChild(inp);
+      }
+      inp.onchange = () => {
+        const f = inp.files && inp.files[0];
+        inp.value = "";
+        if (!f) return;
+        comprimirFoto(f).then(dataUrl => {
+          st.checks[k] = { ...(st.checks[k] || {}), photo: dataUrl };
+          save(cfg, st); render(STATE);
+          if (typeof Dialogos !== "undefined") Dialogos.toast("📷 Foto guardada en el paso", "ok");
+        }).catch(err => {
+          if (typeof Dialogos !== "undefined") Dialogos.toast("No se pudo guardar la foto: " + (err?.message || err), "error");
+        });
+      };
+      inp.click();
+    }));
+
+    // ver la foto de un paso en grande (modal propio, 3 salidas del sistema)
+    document.querySelectorAll(".ob-thumb[data-ver]").forEach(img => img.addEventListener("click", () => {
+      const photo = fotoSegura(st.checks[img.dataset.ver]?.photo);
+      if (!photo) return;
+      if (typeof Dialogos !== "undefined") Dialogos.info({ titulo: "📷 Foto del paso", html: `<img class="ob-foto-full" src="${photo}" alt="Foto del paso en grande">` });
+    }));
 
     $("btnClientReport").addEventListener("click", () => {
       download(clientReport(STATE), `informe-pileta-${cfg.type}-${cfg.L}x${cfg.W}.html`, "text/html");

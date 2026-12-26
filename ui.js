@@ -666,7 +666,9 @@ SALA DE MÁQUINAS (bajo nivel de agua, a menos de 6 m)
     $("budgetTable").querySelectorAll("input[data-key]").forEach(inp => {
       inp.addEventListener("change", () => {
         const k = inp.dataset.key;
-        if (PRICES[k]) { PRICES[k].price = parseFloat(inp.value) || 0; savePrices(); renderBudget(); }
+        // updatePriceChip: una sola fuente para el número (hallazgo del auditor —
+        // sin esto el chip quedaba con el precio de antes de editar en Presupuesto)
+        if (PRICES[k]) { PRICES[k].price = parseFloat(inp.value) || 0; savePrices(); renderBudget(); updatePriceChip(); }
       });
     });
 
@@ -762,6 +764,7 @@ SALA DE MÁQUINAS (bajo nivel de agua, a menos de 6 m)
     renderFiltration();
     if (STATE.geo) $("cVol").value = STATE.geo.volume;
     renderBudget();
+    updatePriceChip(); // precio vivo en config (v4.8 COMODIDAD)
     if (typeof Obra !== "undefined") Obra.render(STATE);
   }
 
@@ -778,6 +781,179 @@ SALA DE MÁQUINAS (bajo nivel de agua, a menos de 6 m)
       c.classList.toggle("on");
       recalc();
     }));
+  }
+
+  /* ---------- precio vivo (ola v4.8 COMODIDAD, patrón Compass: el
+     precio se ve SIEMPRE, sin cambiar de pestaña). Misma fórmula
+     que renderBudget: total obra llave en mano con margen + IVA. ---------- */
+  function precioObra() {
+    const { cfg, geo, hyd, mat } = STATE;
+    if (!cfg) return null;
+    const adj = (parseFloat($("bAdj").value) || 0) / 100;
+    const cont = (parseFloat($("bCont").value) || 0) / 100;
+    const margin = (parseFloat($("bMargin").value) || 0) / 100;
+    const withIVA = $("bIva").checked;
+    const budget = Engine.computeBudget(cfg, geo, hyd, mat, PRICES);
+    const subtotal = budget.items.reduce((s, i) => s + i.qty * i.price, 0) * (1 + adj);
+    return { items: budget.items.length, materiales: subtotal, total: subtotal * (1 + cont) * (1 + margin) * (withIVA ? 1.21 : 1) };
+  }
+  function updatePriceChip() {
+    const chip = $("priceChip");
+    if (!chip) return;
+    const p = precioObra();
+    chip.innerHTML = p
+      ? `💰 <b>${E.fmtARS(p.total)}</b> <small>obra llave en mano · ${p.items} rubros — tocá para ver el detalle</small>`
+      : "💰 Calculando…";
+  }
+
+  /* ---------- presets de tamaño (fuente única: SIZE_PRESETS en data.js) ---------- */
+  function renderSizePresets() {
+    const box = $("sizePresets");
+    if (!box || typeof SIZE_PRESETS === "undefined") return;
+    box.innerHTML = SIZE_PRESETS.map(p => `
+      <button class="chip" type="button" data-preset="${p.id}" title="${p.desc}">
+        ${p.emoji} <b>${p.label} ${p.size}</b> — ${p.desc}
+      </button>`).join("");
+    box.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+      const p = SIZE_PRESETS.find(x => x.id === b.dataset.preset);
+      if (!p) return;
+      const set = (id, v) => { const el = $(id); if (el) el.value = v; };
+      set("fLen", p.L); set("fWidth", p.W); set("fDepthMin", p.dMin); set("fDepthMax", p.dMax);
+      syncFinishOptions(); syncTypeUI(); recalc();
+      Dialogos.toast(`${p.emoji} Tamaño "${p.label} ${p.size}" cargado — ajustá lo que quieras abajo`, "ok");
+    }));
+  }
+
+  /* ---------- wizard "tu pileta en 3 minutos" (v4.8 COMODIDAD).
+     Una pregunta por pantalla, cards ilustradas, siempre hay una
+     opción marcada: avanzar nunca se traba. Modal propio del sistema
+     Dialogos (3 salidas: ✕ / fondo / Escape). ---------- */
+  const WIZ_TIPOS = ["arena", "prefabricada", "vidrio", "natural", "contenedor", "spa"];
+  /* precio HONESTO del resumen del wizard (v4.8, hallazgo del E0 en navegador:
+     mostraba el precio del proyecto VIGENTE y no el de lo elegido). Aplica la
+     config del wizard por el MISMO camino del botón final, lee el precio real
+     y RESTAURA el proyecto exacto: cancelar o volver atrás no toca nada. */
+  function precioWiz(w) {
+    const save = CFG_FIELDS.map(id => { const el = $(id); return el ? (el.type === "checkbox" ? el.checked : el.value) : null; });
+    const selCard = document.querySelector(".ts-card.selected");
+    let total = null;
+    try {
+      wizardAplicar(w);
+      const p = precioObra();
+      total = p ? p.total : null;
+    } catch (e) { total = null; }
+    finally {
+      CFG_FIELDS.forEach((id, i) => { const el = $(id); if (el && save[i] !== null) { if (el.type === "checkbox") el.checked = save[i]; else el.value = save[i]; } });
+      if (selCard) { document.querySelectorAll(".ts-card").forEach(c => c.classList.remove("selected")); selCard.classList.add("selected"); }
+      syncFinishOptions(); syncTypeUI(); recalc();
+    }
+    return total;
+  }
+  function openWizard() {
+    const m = Dialogos.overlay("🪄 Tu pileta en 3 minutos");
+    const w = {
+      paso: 0, uso: "res", tipo: currentType().id,
+      preset: "clasica", borde: $("fBorderType").value || "skimmer",
+      extras: { fLights: $("fLights").checked, fHeat: $("fHeat").checked, fCover: $("fCover").checked, fRobot: $("fRobot").checked, fShower: $("fShower").checked }
+    };
+    const pasos = ["¿Para quién es?", "¿Qué estilo te gusta?", "¿De qué tamaño?", "¿Qué borde de agua?", "¿Qué extras querés?", "Tu pileta, lista"];
+    const esc = s => Dialogos.escHtml(String(s ?? ""));
+
+    function dots() {
+      return `<div class="wiz-dots" role="progressbar" aria-valuemax="${pasos.length}" aria-valuenow="${w.paso + 1}">` +
+        pasos.map((_, i) => `<span class="wiz-dot ${i < w.paso ? "done" : ""} ${i === w.paso ? "now" : ""}"></span>`).join("") +
+        `</div><div class="wiz-count">paso ${w.paso + 1} de ${pasos.length}</div>`;
+    }
+    function cards(opts, elegido, attr) {
+      return `<div class="wiz-cards">` + opts.map(o => `
+        <button class="wiz-opt ${o.id === elegido ? "sel" : ""}" type="button" data-${attr}="${o.id}">
+          ${o.img ? `<img src="${esc(o.img)}" alt="" data-ill-fallback="${esc(o.id)}">`
+                  : `<span class="wiz-ic">${esc(o.icon)}</span>`}
+          <b>${esc(o.t)}</b><small>${esc(o.d)}</small>
+        </button>`).join("") + `</div>`;
+    }
+
+    function dibujar() {
+      let html = dots() + `<h4 class="wiz-q">${esc(pasos[w.paso])}</h4>`;
+      if (w.paso === 0) html += cards([
+        { id: "res", icon: "🏡", t: "En mi casa", d: "Uso familiar, privado" },
+        { id: "semi", icon: "🏨", t: "Hotel, club o cabañas", d: "Semi-pública, mucho uso" },
+        { id: "pub", icon: "🏛️", t: "Uso público", d: "Municipal, escuela, colonia" }
+      ], w.uso, "uso");
+      if (w.paso === 1) html += cards(WIZ_TIPOS.map(id => {
+        const t = POOL_TYPES.find(x => x.id === id);
+        return { id, img: PHOTOS[id], t: t.name, d: SHORT_NAMES[id] || t.timeLabel };
+      }), w.tipo, "tipo");
+      if (w.paso === 2) html += `<div class="wiz-cards wiz-presets">` + SIZE_PRESETS.map(p => `
+        <button class="wiz-opt ${p.id === w.preset ? "sel" : ""}" type="button" data-preset="${p.id}">
+          <span class="wiz-ic">${p.emoji}</span><b>${esc(p.label)} ${esc(p.size)}</b><small>${esc(p.desc)}</small>
+        </button>`).join("") + `</div>`;
+      if (w.paso === 3) html += cards([
+        { id: "skimmer", icon: "🏊", t: "Skimmer clásico", d: "Borde seco con boquetes de skimmer — lo más económico" },
+        { id: "rebose", icon: "🪞", t: "Rebose (espejo)", d: "Agua a ras del borde, efecto espejo" },
+        { id: "infinity1", icon: "🌊", t: "Borde infinito", d: "El agua se funde con el paisaje — necesita desnivel" }
+      ], w.borde, "borde");
+      if (w.paso === 4) html += `<div class="wiz-cards wiz-presets">` + [
+        { id: "fLights", icon: "💡", t: "Luces LED", d: "Noches de pileta" },
+        { id: "fHeat", icon: "🔥", t: "Calefacción", d: "Bomba de calor" },
+        { id: "fCover", icon: "🛡️", t: "Cobertor térmico", d: "Guarda el calor y la limpieza" },
+        { id: "fRobot", icon: "🤖", t: "Robot limpiador", d: "Fondo solo, sin esforzarse" },
+        { id: "fShower", icon: "🚿", t: "Ducha exterior", d: "Antes y después del agua" }
+      ].map(x => `<button class="wiz-opt ${w.extras[x.id] ? "sel" : ""}" type="button" data-extra="${x.id}">
+          <span class="wiz-ic">${x.icon}</span><b>${esc(x.t)}</b><small>${esc(x.d)}</small>
+        </button>`).join("") + `</div>
+        <p class="hint">Tocá para elegir o quitar — el presupuesto se actualiza solo.</p>`;
+      if (w.paso === 5) {
+        const p = SIZE_PRESETS.find(x => x.id === w.preset) || SIZE_PRESETS[1];
+        const t = POOL_TYPES.find(x => x.id === w.tipo);
+        const pw = precioWiz(w); // precio de lo ELEGIDO (no del proyecto vigente — hallazgo E0)
+        html += `<div class="wiz-resumen">
+          <div class="wiz-row"><span>Estilo</span><b>${esc(t.name)}</b></div>
+          <div class="wiz-row"><span>Tamaño</span><b>${esc(p.label)} ${esc(p.size)} m</b></div>
+          <div class="wiz-row"><span>Borde</span><b>${esc({ skimmer: "Skimmer clásico", rebose: "Rebose (espejo)", infinity1: "Borde infinito" }[w.borde] || w.borde)}</b></div>
+          <div class="wiz-row"><span>Precio de obra</span><b class="wiz-precio">${pw === null ? "— (combo no calculable)" : E.fmtARS(pw)}</b></div>
+        </div>
+        <p class="hint">El detalle rubro por rubro, planos, plan de obra y compras quedan en el proyecto: tocá <b>Ver mi proyecto</b>.</p>`;
+      }
+
+      m.body.innerHTML = html;
+      m.foot.innerHTML = "";
+      const bAtras = document.createElement("button");
+      bAtras.className = "btn";
+      bAtras.textContent = "← Atrás";
+      bAtras.style.visibility = w.paso === 0 ? "hidden" : "visible";
+      bAtras.onclick = () => { w.paso--; dibujar(); };
+      const bSig = document.createElement("button");
+      bSig.className = "btn primary";
+      bSig.textContent = w.paso === pasos.length - 1 ? "✓ Ver mi proyecto" : "Siguiente →";
+      bSig.onclick = () => {
+        if (w.paso === pasos.length - 1) { wizardAplicar(w); Dialogos.cerrarModal(m.el); $("goResults").click(); return; }
+        w.paso++; dibujar();
+      };
+      m.foot.appendChild(bAtras);
+      m.foot.appendChild(bSig);
+
+      m.body.querySelectorAll("[data-uso]").forEach(b => b.onclick = () => { w.uso = b.dataset.uso; dibujar(); });
+      m.body.querySelectorAll("[data-tipo]").forEach(b => b.onclick = () => { w.tipo = b.dataset.tipo; dibujar(); });
+      m.body.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => { w.preset = b.dataset.preset; dibujar(); });
+      m.body.querySelectorAll("[data-borde]").forEach(b => b.onclick = () => { w.borde = b.dataset.borde; dibujar(); });
+      m.body.querySelectorAll("[data-extra]").forEach(b => b.onclick = () => { w.extras[b.dataset.extra] = !w.extras[b.dataset.extra]; dibujar(); });
+    }
+    dibujar();
+  }
+
+  function wizardAplicar(w) {
+    document.querySelectorAll(".ts-card").forEach(c => c.classList.remove("selected"));
+    const card = document.querySelector(`.ts-card[data-type="${w.tipo}"]`);
+    if (card) card.classList.add("selected");
+    applyTypePreset(w.tipo);
+    const p = SIZE_PRESETS.find(x => x.id === w.preset) || SIZE_PRESETS[1];
+    const set = (id, v) => { const el = $(id); if (el) el.value = v; };
+    set("fUse", w.uso);
+    set("fLen", p.L); set("fWidth", p.W); set("fDepthMin", p.dMin); set("fDepthMax", p.dMax);
+    set("fBorderType", w.borde);
+    Object.entries(w.extras).forEach(([id, v]) => { const el = $(id); if (el) el.checked = v; });
+    syncFinishOptions(); syncTypeUI(); recalc();
   }
 
   /* ---------- planos ---------- */
@@ -1641,7 +1817,7 @@ SALA DE MÁQUINAS (bajo nivel de agua, a menos de 6 m)
 
   /* ---------- init ---------- */
   function init() {
-    $("dbVersion").textContent = DATA_VERSION;
+    $("dbVersion").textContent = "v" + (window.APP_VERSION || "4.8"); // versión de RELEASE al cliente (regla 18) — DATA_VERSION es de esquema y no se muestra (igual criterio que obra.js)
     restorePrices();
     initTabs();
     renderTypeCards("arena");
@@ -1649,6 +1825,12 @@ SALA DE MÁQUINAS (bajo nivel de agua, a menos de 6 m)
     syncTypeUI();
     syncFilterOptions();
     renderInnovationChips();
+    renderSizePresets();
+
+    // v4.8 COMODIDAD: wizard + chip de precio vivo (el chip salta al presupuesto
+    // por el MISMO camino del goResults — cero lógica duplicada)
+    $("wizardBtn").addEventListener("click", openWizard);
+    $("priceChip").addEventListener("click", () => $("goResults").click());
 
     // topbar: botones solo-ícono con aria-label (A2) y SIN onclick inline (P1: CSP sin unsafe-inline)
     const topActions = {

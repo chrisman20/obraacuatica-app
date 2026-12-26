@@ -94,8 +94,8 @@ const Freemium = {
 
 /* Fotos reales por tipo (CC descargadas localmente — ver CREDITS-FOTOS.md).
    ?v= para cache-busting: cada release se bump junto con SW. */
-const IMG_V = "?v=4.7";
-window.APP_VERSION = "4.7"; // fuente única de la versión de release (Sentry/medir.js la leen — regla 18)
+const IMG_V = "?v=4.8";
+window.APP_VERSION = "4.8"; // fuente única de la versión de release (Sentry/medir.js la leen — regla 18)
 const PHOTOS = {
   hero: "img/hero.jpg" + IMG_V,
   arena: "img/arena.jpg" + IMG_V,
@@ -109,6 +109,19 @@ const PHOTOS = {
   endless: "img/endless.jpg" + IMG_V,
   spa: "img/spa.jpg" + IMG_V
 };
+
+/* ------------------------------------------------------------
+   PRESETS DE TAMAÑO (ola v4.8 COMODIDAD — patrón River Pools:
+   el cliente elige un tamaño con nombre, no teclea medidas).
+   Fuente única: los chips de Geometría y el paso 3 del wizard
+   "3 minutos" leen de acá. Largo/Ancho en metros.
+   ------------------------------------------------------------ */
+const SIZE_PRESETS = [
+  { id: "chica", emoji: "🌱", label: "Chica", size: "3×5", L: 5, W: 3, dMin: 1.0, dMax: 1.5, desc: "Para un patio compacto — rebasarla de pie" },
+  { id: "clasica", emoji: "🏠", label: "Clásica", size: "8×4", L: 8, W: 4, dMin: 1.0, dMax: 1.7, desc: "La de casa de siempre: juegos con chicos y mates al borde" },
+  { id: "familiar", emoji: "👨‍👩‍👧‍👦", label: "Familiar", size: "10×4", L: 10, W: 4, dMin: 1.0, dMax: 1.8, desc: "Zona hondo para grande y playita para chicos" },
+  { id: "ejercicio", emoji: "🏊", label: "Ejercicio", size: "12×3", L: 12, W: 3, dMin: 1.1, dMax: 1.5, desc: "Calle de nado: profunda parejita para nadar seguido" }
+];
 
 /* ------------------------------------------------------------
    TIPOS DE PILETA (sistemas constructivos)

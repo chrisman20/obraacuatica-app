@@ -3,6 +3,76 @@
 Formato: versiones del release (SW/`?v=`) con su ola. La fuente única de la versión
 es `data.js` → `window.APP_VERSION` + `sw.js` CACHE + `?v=` de index (regla 18).
 
+## v4.8.0 — OLA COMODIDAD DE USO (25/12/2026)
+
+Pedido del dueño: «no es practica para usar.. revisa otras app practicas conocidas».
+Benchmark aplicado: **Compass Calculator** (wizard una pregunta por pantalla, precio
+siempre visible), **River Pools** (presets de tamaño con nombre, cero campos técnicos
+para el cliente), **Fieldwire** (checklist táctil con foto por paso).
+
+### Precio vivo + presets (patrón Compass / River Pools)
+- **Barra de config sticky (#configBar)** con el **chip de precio vivo**: obra llave
+  en mano SIEMPRE visible mientras configurás — misma fórmula exacta de renderBudget
+  (bAdj/bCont/bMargin/IVA × 1.21 sobre Engine.computeBudget), se refresca en cada
+  recalc. Tocar el chip salta al presupuesto por el MISMO camino de goResults
+  (cero lógica duplicada).
+- **Presets de tamaño con nombre** (SIZE_PRESETS en data.js, fuente única): Chica 3×5 ·
+  Clásica 8×4 · Familiar 10×4 · Ejercicio 12×3 — un toque carga L/W/profundidades en
+  Geometría. Validados contra los rangos reales de los inputs (gate).
+
+### Wizard «Tu pileta en 3 minutos» (patrón Compass)
+- 6 pasos, UNA pregunta por pantalla, con dots de progreso: uso → estilo → tamaño →
+  borde → extras → resumen. Cards ilustradas con las fotos reales de la casa
+  (PHOTOS, con fallback a viñeta propia si una imagen no carga).
+- SIEMPRE hay una opción marcada: avanzar nunca se traba. Modal propio del sistema
+  Dialogos (3 salidas: ✕ / fondo / Escape). Aplica al proyecto real (tipo + medidas +
+  borde + extras + recalc) y sale por el flujo normal (goResults → resultados).
+- El resumen muestra el borde ELEGIDO en el wizard (no el que estaba en el select).
+
+### Modo pro oculto (patrón River Pools)
+- fWaste y fBoxM2 (desperdicio de cortes, m² por caja) dentro de `<details class="modo-pro">`
+  plegado en la tab config; las duraciones editables del cronograma ídem en Obra.
+- snapshotConfig sigue guardando esos campos: los proyectos guardados NO pierden el modo pro.
+
+### Checklist de obra táctil (patrón Fieldwire)
+- Filas de **56px** con tildón de **24px** (dedo, no aguja).
+- **📷 Foto por paso** (opcional): se comprime a canvas (máx 800px, JPEG q0.6 ≈ 40-80KB)
+  antes de guardar; miniatura en la fila, visor en grande por modal propio. La foto
+  SOBREVIVE tildar/des-tildar el paso. Quota honesta: si localStorage se llena,
+  toast propio que dice qué hacer (jamás en silencio).
+
+### Gates
+- **tests/e2e-comodidad.mjs (nuevo, 40 checks + 7 rojos vistos)**: presets válidos y
+  ALCANZABLES (cada preset calcula presupuesto real en 3 sistemas), fuente única de
+  presets, chip cableado dentro de recalc con la fórmula de renderBudget, wizard de
+  6 pasos con salida por el embudo, modo pro sin perder proyectos, compresión de foto,
+  quota honesta, whitelist de foto, chip refrescado al editar precios, canales ?v=4.8
+  sincronizados (regla 18) y mutaciones que matan el gate.
+- Batería completa verde: e2e-comodidad · e2e-planobra · e2e-corazon · e2e-backup ·
+  e2e-australiano · smoke-seguridad · smoke-ui · smoke-contenido · smoke-funnel.
+
+### Fixes de la auditoría externa (APTO CON CORRECCIONES — corregido todo)
+- **[MAYOR] Sink de inyección por el campo foto**: el campo photo vive en localStorage
+  y `Auth.importAll` escribe strings arbitrarios desde un backup importado — el thumb
+  y el visor ahora pasan por whitelist `data:image/(png|jpe?g|webp);base64,`
+  (fotoSegura); cualquier otra cosa no se renderiza. Check permanente + rojo visto.
+- **[MENOR] El chip quedaba con el precio viejo** tras editar un precio unitario en
+  Presupuesto (el handler llamaba savePrices+renderBudget sin updatePriceChip) —
+  una sola fuente para el número. Check permanente + rojo visto.
+- **[MENOR] Label del check de SW en e2e-planobra decía v4.7** verificando v4.8 — alineado.
+- **[MENOR] DECISIONES contaba otro gate** (29+3) que el real — alineado a 40+7.
+
+### Fixes del E0 en navegador real (recorrido wizard punta a punta)
+- **Dialogos.overlay estaba definido pero NO exportado** — el wizard abría y explotaba
+  con `Dialogos.overlay is not a function` (los checks estáticos de grep no lo veían).
+  Exportado en dialogos.js; el hallazgo quedó como gate permanente.
+- **El banner mostraba DATA_VERSION ("v5.0" de esquema)** en vez de la versión de
+  release — mismo criterio que ya aplicaba obra.js: al cliente se le muestra
+  APP_VERSION (v4.8).
+- **El precio del resumen mostraba el proyecto VIGENTE y no lo elegido en el wizard**
+  (precioWiz: aplica por el mismo camino del botón final, lee el precio real y
+  RESTAURA el proyecto exacto — cancelar o volver atrás no toca nada).
+
 ## v4.7.0 — OLA PLAN MAESTRO DE OBRA (25/12/2026)
 
 ### El plan completo de obra para TODAS las piletas (pedido del dueño)

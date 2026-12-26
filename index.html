@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=4.7">
+<link rel="stylesheet" href="styles.css?v=4.8">
 </head>
 <body data-app="obracuatica">
 
@@ -42,7 +42,7 @@
     <div class="logo">OA</div>
     <div class="brand-txt">
       <h1>ObraAcuática</h1>
-      <p>Fabricación y construcción de piletas · <span id="dbVersion" title="versión de la base de datos técnicos (independiente de la versión de la app)">v1.0</span> · <kbd title="Ctrl+K">⌘K</kbd></p>
+      <p>Fabricación y construcción de piletas · <span id="dbVersion" title="versión de la app">v4.8</span> · <kbd title="Ctrl+K">⌘K</kbd></p>
     </div>
     <div class="user-chip hidden" id="userChip"></div>
   </div>
@@ -310,7 +310,8 @@
 
       <div class="card" style="grid-column:1/-1">
         <h2>01 · Elegí tu tipo de pileta</h2>
-        <p class="hint">Deslizá la tira y tocá una foto — abajo vas viendo el detalle del que elegís.</p>
+        <p class="hint">Deslizá la tira y tocá una foto — abajo vas viendo el detalle del que elegís. O dejá que la app te pregunte lo justo:</p>
+        <button class="btn primary wiz-launch" id="wizardBtn" type="button">🪄 Armar mi pileta en 3 minutos</button>
         <div id="typeCards"></div>
       </div>
 
@@ -347,6 +348,8 @@
 
       <div class="card">
         <h2>02 · Geometría</h2>
+        <p class="hint">¿Sin medidas en cabeza? Arrancá de un tamaño con nombre y ajustá después:</p>
+        <div id="sizePresets" class="chip-grid"></div>
         <div class="form-row">
           <label>Forma
             <select id="fShape">
@@ -473,15 +476,18 @@
             </select>
           </label>
         </div>
-        <div class="form-row">
-          <label>Desperdicio de cortes <span class="unit">%</span>
-            <input type="number" id="fWaste" value="8" min="3" max="20" step="1">
-          </label>
-          <label>m² por caja de revestimiento
-            <input type="number" id="fBoxM2" value="2.07" min="0.5" max="4" step="0.01">
-          </label>
-        </div>
-        <p class="hint">El revestimiento "simil Bali" (venecita 10x10 verde tipo Palau) viene en placas de 30x30 ≈ 2,07 m²/caja. Verificá siempre el m² real por caja del proveedor: varía de 1,40 a 2,14 m².</p>
+        <details class="modo-pro">
+          <summary>⚙ Modo pro — desperdicio de cortes y m² por caja</summary>
+          <div class="form-row">
+            <label>Desperdicio de cortes <span class="unit">%</span>
+              <input type="number" id="fWaste" value="8" min="3" max="20" step="1">
+            </label>
+            <label>m² por caja de revestimiento
+              <input type="number" id="fBoxM2" value="2.07" min="0.5" max="4" step="0.01">
+            </label>
+          </div>
+          <p class="hint">El revestimiento "simil Bali" (venecita 10x10 verde tipo Palau) viene en placas de 30x30 ≈ 2,07 m²/caja. Verificá siempre el m² real por caja del proveedor: varía de 1,40 a 2,14 m².</p>
+        </details>
       </div>
 
       <div class="card">
@@ -526,7 +532,8 @@
       <div id="innChips" class="chip-grid"></div>
     </div>
 
-    <div class="next-step">
+    <div class="config-bar" id="configBar">
+      <button class="cb-price" id="priceChip" type="button" title="Toca para ver el presupuesto completo">💰 Calculando…</button>
       <button class="btn primary" id="goResults" type="button">Calcular proyecto →</button>
     </div>
   </section>
@@ -999,21 +1006,21 @@
 <a id="btnAuxilio" class="btn-auxilio" href="#" hidden target="_blank" rel="noopener noreferrer"
    aria-label="Pedir ayuda por WhatsApp: abre el chat del soporte con tu contexto (app, versión y paso) ya cargado">🛟 Ayuda</a>
 
-<script src="data.js?v=4.7"></script>
-<script src="dialogos.js?v=4.7"></script>
-<script src="medir.js?v=4.7"></script>
-<script src="cobro.js?v=4.7"></script>
-<script src="protocols.js?v=4.7"></script>
-<script src="planobra.js?v=4.7"></script>
-<script src="engine.js?v=4.7"></script>
-<script src="planos.js?v=4.7"></script>
-<script src="ilustraciones.js?v=4.7"></script>
-<script src="obra.js?v=4.7"></script>
-<script src="proveedores.js?v=4.7"></script>
-<script src="ia.js?v=4.7"></script>
-<script src="sec-core.js?v=4.7"></script>
-<script src="auth.js?v=4.7"></script>
-<script src="enterprise.js?v=4.7"></script>
-<script src="ui.js?v=4.7"></script>
+<script src="data.js?v=4.8"></script>
+<script src="dialogos.js?v=4.8"></script>
+<script src="medir.js?v=4.8"></script>
+<script src="cobro.js?v=4.8"></script>
+<script src="protocols.js?v=4.8"></script>
+<script src="planobra.js?v=4.8"></script>
+<script src="engine.js?v=4.8"></script>
+<script src="planos.js?v=4.8"></script>
+<script src="ilustraciones.js?v=4.8"></script>
+<script src="obra.js?v=4.8"></script>
+<script src="proveedores.js?v=4.8"></script>
+<script src="ia.js?v=4.8"></script>
+<script src="sec-core.js?v=4.8"></script>
+<script src="auth.js?v=4.8"></script>
+<script src="enterprise.js?v=4.8"></script>
+<script src="ui.js?v=4.8"></script>
 </body>
 </html>

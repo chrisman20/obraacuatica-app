@@ -1,5 +1,42 @@
 # DECISIONES — obracuatica-web
 
+## OLA COMODIDAD DE USO (25/12/2026) — v4.8.0
+
+**Pedido del dueño:** «no es practica par ausar.. revisa otras app ptracticas conocidas.
+y comentame apra ver si hacemos esos cambios.. mostrame paginas q sean comodas para trabajar».
+El dueño eligió LAS 4 mejoras del benchmark (AskUserQuestion). Decisiones:
+
+1. **Benchmark de la casa**: Compass Pool Calculator (wizard una pregunta por pantalla
+   + precio siempre a la vista), River Pools (tamaños con nombre, el cliente no teclea
+   medidas), Fieldwire (checklist táctil con foto por paso).
+2. **Chip de precio vivo sticky** (#configBar): muestra obra llave en mano con la MISMA
+   fórmula de renderBudget (bAdj/bCont/bMargin/IVA) — una sola fuente de verdad numérica;
+   tocarlo salta al presupuesto vía goResults (cero duplicación). El botón viejo
+   «Calcular proyecto» vive en la misma barra (mismo id, mismo wiring).
+3. **SIZE_PRESETS en data.js** (fuente única para chips de Geometría y wizard): Chica 3×5 ·
+   Clásica 8×4 · Familiar 10×4 · Ejercicio 12×3. El preset NO pisa la forma (shape) del
+   tipo: aplica largo/ancho/profundidades.
+4. **Wizard de 6 pasos** en modal propio Dialogos (3 salidas), cards ilustradas con PHOTOS
+   + fallback viñeta, siempre con default marcado (avanzar nunca se traba), aplica al
+   proyecto real y sale por el flujo normal del embudo (goResults).
+5. **Modo pro plegado** (`<details class="modo-pro">`): fWaste/fBoxM2 en config,
+   duraciones de fase en Obra. snapshotConfig los sigue guardando → proyectos
+   guardados no pierden nada.
+6. **Foto por paso con compresión local** (canvas 800px JPEG q0.6): la evidencia viaja
+   con el estado del proyecto en localStorage; sobrevive tildar/des-tildar; quota
+   excedida = toast honesto con qué hacer. Sin subidas a ningún servidor (Nivel 1 intacto).
+7. **Gate nuevo** tests/e2e-comodidad.mjs (40 checks + 7 rojos vistos por mutación) +
+   canales ?v=4.8 sincronizados (data/sw/index — regla 18).
+8. **Auditoría externa APTO CON CORRECCIONES, corregido todo en la misma ola:** el
+   campo foto de la checklist se renderiza SOLO si pasa la whitelist
+   data:image/(png|jpe?g|webp);base64 (fotoSegura en obra.js) — un backup importado
+   con strings hostiles no ejecuta nada (MAYOR); editar precio unitario en
+   Presupuesto refresca el chip (una sola fuente del número); label de SW alineado
+   a v4.8. El E0 en navegador real (IAB 390×844) además cazó y arregló:
+   Dialogos.overlay no exportado (wizard muerto al abrir), banner con DATA_VERSION
+   de esquema en vez de APP_VERSION, y precio del resumen del wizard mostrando el
+   proyecto vigente (precioWiz aplica→lee→restaura exacto).
+
 ## OLA PLAN MAESTRO DE OBRA (25/12/2026) — v4.7.0
 
 **Pedido del dueño:** «para todas las piletas la app debe armar un protocolo para

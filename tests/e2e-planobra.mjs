@@ -161,12 +161,12 @@ check("wiring Obra: render usa PlanObra.build + masterCards, wire apunta a btnMa
   "refs btnMasterPlan=" + nBtn);
 check("wiring Obra: el informe imprimible sale del MISMO plan y con pie de marca",
   obra.includes("masterPlanHTML") && obra.includes("plan-maestro-${cfg.type}") && obra.includes("pieMarca()"));
-check("wiring index: planobra.js cargado ANTES de obra.js con v=4.7", (() => {
-  const i1 = indexHtml.indexOf("planobra.js?v=4.7"), i2 = indexHtml.indexOf("obra.js?v=4.7");
+check("wiring index: planobra.js cargado ANTES de obra.js con v=4.8", (() => {
+  const i1 = indexHtml.indexOf("planobra.js?v=4.8"), i2 = indexHtml.indexOf("obra.js?v=4.8");
   return i1 > -1 && i2 > i1;
 })());
-check("regla 18: cero refs ?v=4.6 en el index (todo en 4.7)", !indexHtml.includes("v=4.6"));
-check("wiring SW: precache incluye planobra.js y CACHE/V en v4.7", swSrc.includes('"./planobra.js" + V') && swSrc.includes("obracuatica-v4.7") && swSrc.includes('"?v=4.7"'));
+check("regla 18: cero refs ?v=4.7 en el index (todo en 4.8)", !indexHtml.includes("v=4.7"));
+check("wiring SW: precache incluye planobra.js y CACHE/V en v4.8", swSrc.includes('"./planobra.js" + V') && swSrc.includes("obracuatica-v4.8") && swSrc.includes('"?v=4.8"'));
 check("health sirve la versión desde data.js (sin hardcode, ola v4.6)", !/version\s*:\s*"4\.\d+\.\d+"/.test(read("functions/api/health.js")));
 
 // ---------- EL ROJO VISTO (regla 30): el gate muerde ----------
